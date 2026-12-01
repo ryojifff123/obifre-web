@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OBIFRE | TASKS</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#263447;--muted:#8290a0;--line:#e8edf3;--blue:#6488b1;--blue-dark:#4d7198;--blue-light:#eaf1f8;--shadow:0 12px 35px rgba(33,52,76,.055)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#edf3f9 0,transparent 38%),var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:34px 24px 72px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:14px}.brand:before{content:"✓";display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#7899bd,#54799f);color:white;font-size:22px;font-weight:800;box-shadow:0 7px 16px rgba(84,121,159,.22)}.brand h1{font-size:26px;letter-spacing:-.6px;margin:0;font-weight:750}.brand p{margin:5px 0 0;color:var(--muted);font-size:13px}.top-actions{display:flex;align-items:center;gap:9px}.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:12px;font-weight:650;box-shadow:0 2px 6px rgba(20,40,60,.025);transition:.15s}.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,40,60,.07)}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.summary{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-bottom:24px}.panel,.member-card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}.summary .panel:first-child{background:linear-gradient(135deg,#fff 0%,#f8fbfe 100%)}.summary-title{font-size:12px;color:var(--muted);margin-bottom:9px;letter-spacing:.04em}.big{font-size:34px;font-weight:800;letter-spacing:-1px}.progress{height:9px;border-radius:99px;background:#e9eef4;overflow:hidden;margin:13px 0 9px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#7899bd,#547ba2);border-radius:99px;transition:width .25s}.sub{color:var(--muted);font-size:13px}.weekbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.weeknav{display:flex;align-items:center;gap:10px}.weeknav button{border:1px solid var(--line);background:#fff;border-radius:12px;width:38px;height:38px;color:var(--ink);font-size:20px;box-shadow:0 2px 6px rgba(20,40,60,.025)}#weekLabel{font-weight:750;font-size:15px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-bottom:22px}.day{border:1px solid var(--line);border-radius:15px;background:white;padding:12px 5px;text-align:center;color:#6d7885;transition:.15s;box-shadow:0 2px 8px rgba(20,40,60,.025)}.day:hover{transform:translateY(-1px)}.day .dow{font-size:12px}.day .date{font-size:17px;font-weight:750;margin-top:4px}.day.active{background:linear-gradient(145deg,#6d91b8,#52789f);border-color:var(--blue);color:white;box-shadow:0 6px 14px rgba(84,121,159,.17)}.day.today:not(.active){box-shadow:inset 0 0 0 1.5px var(--blue)}.members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.member-card{padding:20px 20px 18px;transition:.15s}.member-card:hover{box-shadow:0 14px 36px rgba(33,52,76,.075)}.member-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.person{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:750}.avatar{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#eaf1f8,#dbe7f3);color:#476b92;font-weight:800}.member-meta{font-size:12px;color:var(--muted);background:#f5f7fa;padding:6px 9px;border-radius:999px}.tasks{display:flex;flex-direction:column;gap:9px}.task{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border:1px solid #edf0f4;border-radius:13px;background:#fcfdfe}.task input[type=checkbox]{margin-top:3px;width:17px;height:17px;accent-color:var(--blue)}.task-text{flex:1;min-width:0;line-height:1.5;overflow-wrap:anywhere}.task.done .task-text{color:#9aa3ad;text-decoration:line-through}.task-note{font-size:12px;color:var(--muted);margin-top:3px}.task-actions{display:flex;gap:4px}.task-actions button{border:0;background:transparent;color:#85909d;padding:3px 5px;font-size:13px;border-radius:6px}.task-actions button:hover{background:#edf2f7;color:#526e8c}.add-row{display:flex;gap:8px;margin-top:13px}.add-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;background:#fbfcfd}.add-row input:focus{border-color:#a6bfd8;box-shadow:0 0 0 3px rgba(100,136,177,.09)}.add-row button{border:0;background:var(--blue-light);color:#45698f;border-radius:12px;padding:10px 14px;font-weight:750}.empty{font-size:13px;color:#9aa3ad;padding:8px 2px}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}.manage{margin-top:20px}.manage summary{cursor:pointer;color:#5c7188;font-weight:700}.member-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.member-controls input{border:1px solid var(--line);border-radius:11px;padding:10px 11px}.member-chip{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center}.member-chip button{border:0;background:none;color:#9a6870}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#273647;color:white;border-radius:12px;padding:10px 15px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:700px){.wrap{padding:20px 14px 55px}.summary{grid-template-columns:1fr}.members{grid-template-columns:1fr}.brand h1{font-size:22px}.brand:before{width:40px;height:40px}.weekbar{margin-top:18px}.days{gap:4px}.day{padding:9px 2px}.day .dow{font-size:11px}.day .date{font-size:14px}.top-actions .btn{padding:9px 10px}.panel,.member-card{padding:17px;border-radius:18px}}
+
+/* Added dashboard features */
+.view-tabs{display:flex;gap:8px;margin:16px 0 20px;flex-wrap:wrap}.view-tabs button{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 17px;border-radius:12px;font-weight:700}.view-tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}.feature-section{margin:18px 0 24px}.feature-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.feature-heading h2{font-size:19px;margin:0}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.cal-dow{text-align:center;font-size:12px;color:var(--muted);padding:6px}.cal-cell{min-height:102px;background:#fbfcfe;border:1px solid var(--line);border-radius:13px;text-align:left;padding:10px;cursor:pointer;min-width:0}.cal-cell:hover{border-color:#a5bed7;background:#f4f8fc}.cal-cell.outside{opacity:.38}.cal-cell.today{border-color:#6d91b8}.cal-cell.selected{box-shadow:inset 0 0 0 2px #6488b1}.cal-number{font-size:13px;font-weight:800}.cal-count{font-size:11px;color:#597da2;margin-top:7px}.cal-mini{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;color:#586b80}.chart-row{display:grid;grid-template-columns:minmax(72px,140px) 1fr 70px;align-items:center;gap:12px;margin:14px 0}.chart-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}.chart-track{height:15px;background:#edf1f6;border-radius:99px;overflow:hidden}.chart-fill{height:100%;background:linear-gradient(90deg,#93b2d0,#547ba2);border-radius:99px}.chart-stat{text-align:right;font-size:12px;color:var(--muted)}.comment-button{font-size:12px!important;white-space:nowrap}.comment-modal{position:fixed;inset:0;background:rgba(24,36,53,.45);z-index:30;display:grid;place-items:center;padding:18px}.comment-modal[hidden]{display:none}.comment-dialog{width:min(100%,530px);max-height:85vh;overflow:auto;background:white;border-radius:22px;padding:23px;box-shadow:0 20px 60px #18243533}.comment-dialog h2{margin:0 0 8px;font-size:21px}.comment-item{padding:12px;background:#f6f8fb;border-radius:12px;margin:9px 0;overflow-wrap:anywhere}.comment-meta{font-size:11px;color:var(--muted);margin-bottom:5px}.comment-dialog textarea{width:100%;min-height:85px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}.comment-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}.comment-delete{float:right;border:0;background:none;color:#9b6570;cursor:pointer}.empty-comments{color:var(--muted);font-size:13px;padding:14px 0}@media(max-width:700px){.cal-grid{gap:3px}.cal-cell{min-height:75px;padding:5px;border-radius:9px}.cal-mini{display:none}.cal-count{font-size:10px}.chart-row{grid-template-columns:75px 1fr 56px;gap:7px}.feature-section{padding:15px}}
+
+.member-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 17px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:15px}.member-filter label{font-weight:700;font-size:13px}.member-filter select,.member-filter input{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:125px}.member-filter input{flex:1;min-width:170px}.member-filter .sub{margin-left:auto}.template-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#f2f7ff;border:1px solid #d7e5fa;border-radius:16px;padding:16px 18px;margin:16px 0}.template-toolbar strong{font-size:15px}.template-toolbar .sub{margin-top:5px}.template-actions{display:flex;gap:8px;flex-wrap:wrap}.template-actions select{background:white;border:1px solid #d4dce8;border-radius:10px;padding:10px;min-width:130px;color:#24344b}.flight-tag{display:inline-block;font-size:11px;color:#1b5e9d;background:#e5f2ff;border-radius:6px;padding:2px 5px;margin-right:3px;white-space:nowrap}.task-resource{font-size:12px;margin-top:6px;color:#34608b;overflow-wrap:anywhere}.task-resource a{color:#1765c1;text-decoration:underline}.link-unset{color:#8b98a8}.task-note{white-space:normal}.task-actions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:600px){.template-toolbar{align-items:stretch}.template-actions{width:100%}.template-actions select{flex:1}.template-actions button{flex:1}}
+
+.manage-flight{margin:12px 0 18px}.manage-flight summary{cursor:pointer;font-weight:700;color:#45698f}.flight-groups{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-group{display:flex;align-items:center;gap:8px;background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px}.flight-group button{border:1px solid #d9c5c8;background:#fff;color:#a34855;border-radius:8px;padding:5px 8px}.template-edit-row{display:grid;grid-template-columns:28px 1fr;gap:8px;margin:10px 0;align-items:start}.template-edit-row input,.template-edit-row textarea,.edit-dialog input,.edit-dialog textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;margin-bottom:5px;background:white}.template-edit-row textarea{min-height:56px}.edit-dialog{width:min(100%,600px);max-height:90vh;overflow:auto;background:white;border-radius:20px;padding:22px}.edit-dialog label{display:block;font-size:12px;color:var(--muted);margin-top:9px}.edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.task-actions button{border:1px solid #e1e7ef!important;background:#fff!important;padding:5px 8px!important}.task-actions button:hover{background:#eaf1fa!important}
+.groupbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.groupbar label{font-weight:700;color:#50677e}.groupbar select,.group-form input,.group-form select{border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px;min-width:130px}.group-form{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}.group-list{display:grid;gap:10px;margin:14px 0}.group-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;flex-wrap:wrap}.group-item button{margin-left:6px}.group-member-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf1f5}.group-member-line select{max-width:55%}.group-stats{margin:12px 0 18px}.group-stats .chart-row{margin:10px 0}.hint{font-size:12px;color:#667b8f}
+
+/* Checklist editor: accessible, responsive full-width cards */
+#templateModal .edit-dialog{width:min(100%,760px);max-height:min(90dvh,920px);overflow-y:auto;overflow-x:hidden}
+#templateEditRows{display:flex;flex-direction:column;gap:14px;margin:18px 0}
+#templateEditRows .template-edit-row{display:flex;flex-direction:column;gap:13px;min-width:0;width:100%;margin:0;padding:17px;border:1px solid #dfe7f0;border-radius:16px;background:#f9fbfe}
+.template-row-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.template-row-number{font-size:14px;color:#344c65}
+.template-row-delete{border:1px solid #eed3d7;border-radius:9px;background:white;color:#a44550;padding:7px 14px;font-weight:700;font-size:13px;white-space:nowrap;flex-shrink:0}
+.template-row-delete:hover{background:#fff0f2}
+.template-row-fields{display:flex;flex-direction:column;gap:11px;min-width:0;width:100%}
+#templateEditRows .template-row-fields label{display:block;min-width:0;width:100%;font-size:12px;color:#526b85;font-weight:650;margin:0}
+#templateEditRows .template-row-fields input,#templateEditRows .template-row-fields textarea{display:block;width:100%;min-width:0;max-width:100%;margin:5px 0 0;padding:11px 12px;border:1px solid #d7e1ec;border-radius:10px;background:white;font-size:14px;color:#263749;line-height:1.5}
+#templateEditRows .template-row-fields textarea{resize:vertical;min-height:78px}
+.template-link-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){#templateModal{padding:10px}#templateModal .edit-dialog{padding:18px 14px;border-radius:16px;max-height:95dvh}.template-link-fields{grid-template-columns:minmax(0,1fr)}#templateEditRows .template-edit-row{padding:13px}}
+
+/* Calendar usability upgrade */
+.calendar-filterbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0 0 18px;padding:15px;background:#f7fafd;border:1px solid #e4ebf3;border-radius:14px}
+.calendar-filterbar label{display:flex;flex-direction:column;gap:7px;flex:1 1 180px;font-size:12px;font-weight:750;color:#50667e;min-width:0}
+.calendar-filterbar select{width:100%;min-width:0;border:1px solid #d8e3ee;background:white;border-radius:10px;padding:11px;font-size:14px;color:#263447}
+.calendar-filterbar .sub{align-self:center;margin-left:auto}
+.cal-progress{height:5px;background:#e8eef5;border-radius:99px;overflow:hidden;margin-top:7px}
+.cal-progress span{display:block;height:100%;background:#6488b1;border-radius:99px}
+.calendar-day-details{margin-top:18px;border:1px solid #e2eaf3;border-radius:15px;background:#fafcff;padding:16px}
+.calendar-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.calendar-task-list{display:grid;gap:7px;max-height:300px;overflow:auto;margin-top:10px}
+.calendar-task-row{display:flex;gap:10px;align-items:start;background:white;border:1px solid #e9eef5;border-radius:9px;padding:9px 11px;font-size:13px;overflow-wrap:anywhere}
+.calendar-done{color:#298266;font-weight:800}
+@media(max-width:700px){.calendar-filterbar{gap:10px;padding:11px}.calendar-filterbar label{flex:1 1 120px}.calendar-filterbar .sub{width:100%;margin:0}.cal-cell{min-height:72px}.cal-count{font-size:9px}.cal-progress{height:4px}.calendar-day-details{padding:12px}}
+
+/* Ver.11: readable task cards, independent of the number of action buttons */
+.tasks{gap:12px}
+.task{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:13px;row-gap:12px;align-items:start;padding:17px 18px;background:#fff;border:1px solid #e3eaf2;border-radius:16px;min-width:0;transition:background .15s,border-color .15s}
+.task:hover{border-color:#cbd9e8;background:#fcfdff}
+.task>input[type=checkbox]{grid-column:1;grid-row:1;width:20px;height:20px;margin:5px 0 0;cursor:pointer;accent-color:#6088b4}
+.task-text{grid-column:2;grid-row:1;min-width:0;width:100%;font-size:15px;line-height:1.65;color:#27394f;overflow-wrap:break-word;word-break:normal}
+.task-note{margin-top:8px;font-size:13px;line-height:1.7;color:#73849a;white-space:normal}
+.task-resource{margin-top:9px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.task-resource a{color:#416d9c;text-decoration:underline;text-underline-offset:3px}
+.task-actions{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0;padding-top:10px;border-top:1px solid #eef2f6}
+.task-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border:1px solid #e0e8f1;border-radius:9px;background:#f8fafc;color:#64788f;font-size:12px;font-weight:650;line-height:1.25;white-space:nowrap}
+.task-actions button:hover{background:#edf4fb;border-color:#b8cce1;color:#315d8d}
+.task-actions button:last-child{margin-left:auto;color:#9b6670;background:#fff}
+.task-actions button:last-child:hover{background:#fff0f2;border-color:#e8c0c8;color:#a34155}
+.task.done{background:#f3f8f5;border-color:#dbe9df}
+.task.done .task-text{color:#718779;text-decoration:none}
+.task.done .task-text>.flight-tag{opacity:.65}
+.task.done .task-note,.task.done .task-resource{opacity:.75}
+@media(max-width:700px){.task{padding:14px 12px;grid-template-columns:22px minmax(0,1fr);column-gap:10px}.task-text{font-size:14px}.task-actions{grid-column:1/-1;gap:6px}.task-actions button{padding:7px 9px;font-size:12px}.task-actions button:last-child{margin-left:0}}
+.preflight-toolbar{background:#f3f9f7;border-color:#d7e9e2}.preflight-toolbar .btn.primary{background:#508d7e;border-color:#508d7e}
+
+/* Ver.16: brand logo and responsive header */
+.brand:before{display:none!important;content:none!important}
+.brand{min-width:0;gap:12px}
+.brand-turtle{width:64px;height:64px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(30,65,80,.10))}
+.brand-copy{min-width:0}
+.brand h1{font-size:clamp(19px,2.3vw,27px);letter-spacing:-.55px;line-height:1.22;overflow-wrap:normal}
+@media(max-width:700px){.top{align-items:flex-start;flex-wrap:wrap}.brand-turtle{width:54px;height:54px}.brand h1{font-size:21px}.top-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}}
+
+/* MTG agenda */
+.mtg-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.mtg-header h2{margin:0;font-size:21px}.mtg-date-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mtg-date-controls input,.mtg-form input,.mtg-form textarea,.mtg-form select{border:1px solid var(--line);border-radius:11px;background:white;padding:11px 12px;color:var(--ink);font:inherit;min-width:0;width:100%;box-sizing:border-box}.mtg-date-controls input{width:auto;max-width:190px}.mtg-form{display:grid;gap:12px;padding:18px;border-radius:16px;background:#f6f9fd;border:1px solid #e1eaf3;margin-top:20px}.mtg-form label{font-size:13px;font-weight:750;display:grid;gap:7px}.mtg-form textarea{min-height:80px;resize:vertical}.mtg-form-footer{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.mtg-form-footer label{flex:1 1 180px}.mtg-form-footer button{min-height:44px}.mtg-items{display:grid;gap:12px}.mtg-item{border:1px solid var(--line);background:white;border-radius:15px;padding:16px;display:flex;align-items:flex-start;gap:12px}.mtg-item.is-done{background:#f5f9f7}.mtg-item input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:4px;accent-color:#5482a7}.mtg-item-main{flex:1;min-width:0}.mtg-item-title{font-weight:750;white-space:pre-wrap;overflow-wrap:anywhere}.mtg-item.is-done .mtg-item-title{text-decoration:line-through;color:#758496}.mtg-item-meta{color:var(--muted);font-size:12px;margin-top:7px}.mtg-item-actions{display:flex;gap:7px;flex-wrap:wrap}.mtg-item-actions .btn{padding:8px 10px;font-size:12px}.mtg-summary{color:var(--muted);font-size:13px;margin-bottom:14px}.mtg-empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.mtg-editbox{display:grid;gap:9px;margin-top:12px}.mtg-editbox textarea,.mtg-editbox input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.mtg-editbox textarea{min-height:75px}.mtg-editbox-actions{display:flex;gap:8px;flex-wrap:wrap}.mtg-badge{display:inline-block;font-size:11px;font-weight:750;border-radius:99px;padding:4px 8px;background:#e7f1fb;color:#37638c;margin-left:7px}
+@media(max-width:650px){.mtg-item{flex-wrap:wrap}.mtg-item-actions{width:100%;padding-left:32px}.mtg-header{align-items:flex-start}.mtg-date-controls{width:100%}.mtg-form-footer button{width:100%}}
+
+/* Group reflection board */
+.ref-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:16px 0}.ref-toolbar label,.ref-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}.ref-toolbar select,.ref-toolbar input,.ref-form input,.ref-form select,.ref-form textarea,.ref-comment-input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.ref-toolbar label{flex:1 1 155px}.ref-form{display:grid;gap:12px;background:#f6f9fd;border:1px solid var(--line);padding:18px;border-radius:16px;margin:18px 0}.ref-form textarea{min-height:85px;resize:vertical}.ref-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ref-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.ref-posts{display:grid;gap:16px}.ref-post{border:1px solid var(--line);border-radius:17px;background:#fff;padding:18px;min-width:0}.ref-post-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.ref-post-header h3{margin:0 0 5px;font-size:17px}.ref-field{margin-top:14px;overflow-wrap:anywhere;white-space:pre-wrap}.ref-field strong{display:block;margin-bottom:5px;font-size:13px;color:#486b90}.ref-field p{margin:0;line-height:1.7}.ref-comments{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.ref-comment{background:#f6f8fb;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}.ref-comment-meta{font-size:12px;color:var(--muted);margin-bottom:5px}.ref-comment-controls{display:grid;grid-template-columns:minmax(110px,160px) minmax(0,1fr) auto;gap:8px;margin-top:10px}.ref-empty{padding:24px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted)}@media(max-width:650px){.ref-form-grid{grid-template-columns:1fr}.ref-comment-controls{grid-template-columns:1fr}.ref-actions{justify-content:flex-start}}
+.ref-form #reflectionBody{min-height:170px}.ref-mtg-check{display:flex!important;align-items:center;gap:9px}.ref-mtg-check input{width:auto!important;accent-color:#5482a7;flex:none}
+
+/* 班名入力欄のみ、白背景を避けて周囲のUIに馴染ませる */
+#newGroupName{background:#edf3f9;color:var(--ink);border-color:#cbd9e7}
+#newGroupName:focus{background:#e7f0f9;border-color:#8eafcf;outline:2px solid #c6dbef;outline-offset:1px}
+.ref-instructor-manage{margin:12px 0;padding:13px;border:1px solid var(--line,#cbd5e1);border-radius:12px}.ref-instructor-manage label{display:block;margin-bottom:7px;font-weight:650}.ref-instructor-add{display:flex;gap:8px;flex-wrap:wrap}.ref-instructor-add input{flex:1;min-width:170px;background:var(--input-bg,#eef3f8);color:inherit;border:1px solid var(--line,#cbd5e1);border-radius:8px;padding:9px 11px}.ref-instructor-add button{white-space:nowrap}
+/* Unified settings: visible member and instructor directories */
+.directory-heading{font-size:15px;margin:20px 0 9px;font-weight:750;color:var(--ink)}
+.directory-count{font-size:12px;font-weight:600;color:var(--muted);margin-left:6px}
+.directory-list{min-height:40px;margin-top:8px;margin-bottom:10px;align-items:center}
+.directory-empty{font-size:13px;color:var(--muted);padding:8px 2px}
+.instructor-chip{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:inline-flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.ref-instructor-manage{margin-top:12px}
+
+/* v30: Unified member/instructor directory visual language */
+#peopleGroupSettings .ref-instructor-manage{border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 0;margin:20px 0 0}
+#peopleGroupSettings .directory-heading{margin:16px 0 10px}
+#peopleGroupSettings .directory-list{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0 14px;min-height:0}
+#peopleGroupSettings .member-chip,#peopleGroupSettings .instructor-chip{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:7px 10px 7px 13px;background:#f7f9fb;border:1px solid var(--line);border-radius:13px;color:var(--ink);font-size:15px;box-shadow:none}
+#peopleGroupSettings .member-chip>span,#peopleGroupSettings .instructor-chip>span{overflow-wrap:anywhere;min-width:0}
+#peopleGroupSettings .member-chip button,#peopleGroupSettings .instructor-chip button{display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:1px solid #e0e8f0;border-radius:9px;background:#fff;color:#6e8197;font-size:17px;line-height:1;box-shadow:none;transition:background .15s,color .15s}
+#peopleGroupSettings .member-chip button:hover,#peopleGroupSettings .instructor-chip button:hover{background:#eaf1f8;color:#385f85}
+#peopleGroupSettings .member-chip button:last-child:hover,#peopleGroupSettings .instructor-chip button:last-child:hover{background:#fff0f1;color:#a64c57}
+#peopleGroupSettings #newMemberName,#peopleGroupSettings #reflectionNewInstructor{flex:1 1 240px;min-width:0;min-height:44px;background:#edf2f7;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+#peopleGroupSettings #newMemberName:focus,#peopleGroupSettings #reflectionNewInstructor:focus{outline:2px solid #c6dbef;outline-offset:1px}
+#peopleGroupSettings #addMember,#peopleGroupSettings #reflectionAddInstructor{min-height:44px;border-radius:11px;padding:10px 16px;background:var(--blue);border-color:var(--blue);color:white;white-space:nowrap}
+#peopleGroupSettings .ref-instructor-add,#peopleGroupSettings .member-controls:not(.directory-list){display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+@media(max-width:520px){#peopleGroupSettings #addMember,#peopleGroupSettings #reflectionAddInstructor{flex:1 1 auto}}
+
+.period-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin:14px 0}.period-controls label{display:grid;gap:5px;flex:1 1 160px;font-weight:600}.period-controls input,.period-controls select{min-height:42px;border-radius:10px;border:1px solid var(--line);background:#edf2f7;color:var(--ink);padding:9px}.period-card{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0;background:#f7f9fc}.period-card.done{opacity:.68}.period-card-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.period-card-actions{display:flex;gap:7px;flex-wrap:wrap}.period-card-actions button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:6px 10px;cursor:pointer}.period-progress{font-size:14px;color:var(--muted);margin:8px 0}.period-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.period-nav button{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 14px;cursor:pointer}
+
+/* Deadline task list */
+.deadline-list-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0;padding:0;border:0;flex:1;justify-content:flex-end}.deadline-list-filters label{min-width:170px;max-width:250px;flex:1}.deadline-results-header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}.deadline-results-header h3{margin:0!important}.deadline-results-header select{width:100%}@media(max-width:650px){.deadline-list-filters{width:100%;justify-content:stretch}.deadline-list-filters label{min-width:135px}}.deadline-results{margin-top:20px}.deadline-results h3{margin:0 0 12px}.period-controls input[type=search]{min-width:170px}
+.deadline-inline-editor{display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,1fr) minmax(180px,1fr);gap:12px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#f5f8fc}.deadline-inline-editor label{display:flex;flex-direction:column;gap:6px;font-weight:600}.deadline-inline-editor input,.deadline-inline-editor select{width:100%;min-width:0}.deadline-inline-actions{display:flex;align-items:end;gap:8px}.deadline-inline-actions button{white-space:nowrap}@media(max-width:700px){.deadline-inline-editor{grid-template-columns:1fr}.deadline-inline-actions{align-items:center}}.deadline-list{display:grid;gap:12px;margin:16px 0}.deadline-calendar{cursor:pointer!important;background:#edf2f7!important;color:#243447!important}.deadline-results{border-top:1px solid var(--line);padding-top:16px;min-height:110px}.deadline-edit-date[hidden]{display:none!important}.deadline-edit-date{max-width:170px}.period-card-actions{flex-wrap:wrap}.period-controls{align-items:end}
+
+/* Deadline task overview list */
+.deadline-overview-list{padding:0 34px 26px;background:#f8fbfe;display:grid;gap:9px}
+.deadline-overview-heading{font-weight:800;color:#34445a;font-size:15px;margin-bottom:4px}
+.deadline-overview-item{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px;background:white;border:1px solid #e4ebf3;border-radius:12px;padding:12px 15px}
+.deadline-overview-name{font-weight:750;overflow-wrap:anywhere;color:#26374c}.deadline-overview-meta{font-size:12px;color:#7b8da2;margin-top:4px}
+.deadline-overview-percent{text-align:right;font-weight:800;color:#456e9b;font-size:16px}
+.deadline-overview-track{height:5px;background:#e6edf4;border-radius:9px;overflow:hidden;margin-top:6px}.deadline-overview-fill{height:100%;background:#648db6;border-radius:9px}
+.deadline-overview-empty{color:#8090a3;font-size:14px;padding:8px 0}
+@media(max-width:540px){.deadline-overview-list{padding:0 20px 20px}.deadline-overview-item{grid-template-columns:minmax(0,1fr) 70px;padding:10px}}
+/* Two progress donuts: deadline tasks above selected-date tasks */
+.overview-stack{padding:0;overflow:hidden}.overview-stack .overview-row{border-radius:0;box-shadow:none}.overview-stack .overview-row+.overview-row{border-top:1px solid #e7edf4}.overview-stack .overview-row:first-child{background:#f8fbfe}.overview-stack .overview-row:last-child{background:#fff}
+/* Unified selected-date summary with donut progress */
+.summary.summary-combined{display:block}.daily-overview{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:25px 34px;background:linear-gradient(135deg,#fff 0%,#f8fbfe 100%)}.overview-details{flex:1;min-width:0}.overview-details .big{font-size:clamp(24px,3vw,36px);margin:13px 0 7px}.overview-completion{color:#587ba1;font-size:15px;font-weight:750;margin-top:20px}.progress-donut{--pct:0%;width:148px;height:148px;border-radius:50%;flex:none;background:conic-gradient(#648db6 0% var(--pct),#e8eef5 var(--pct) 100%);display:grid;place-items:center;transition:background .25s}.donut-center{width:112px;height:112px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #edf1f6}.donut-percent{font-size:32px;font-weight:800;letter-spacing:-1px;color:#29384d}.donut-caption{font-size:12px;color:#8b9aad;margin-top:1px}@media(max-width:540px){.daily-overview{padding:20px;gap:12px}.progress-donut{width:112px;height:112px}.donut-center{width:84px;height:84px}.donut-percent{font-size:25px}.overview-details .big{font-size:24px}.overview-completion{font-size:13px;margin-top:14px}}
+/* 期限まで3日未満の未完了タスクを強調 */
+#deadlineOverviewList .deadline-overview-item.deadline-overview-urgent{background:#fff5f5;border-color:#f3b2b2;border-left:4px solid #d93b45}
+#deadlineOverviewList .deadline-overview-urgent .deadline-overview-name,#deadlineOverviewList .deadline-overview-urgent .deadline-overview-percent{color:#c52f3c}
+#deadlineOverviewList .deadline-overview-urgent .deadline-overview-meta{color:#b84b54}
+#deadlineOverviewList .deadline-overview-urgent .deadline-overview-fill{background:#d93b45}
+.deadline-urgent-label{display:inline-block;margin-top:6px;color:#bd2937;font-size:12px;font-weight:800}
+
+/* 期限付きタスクの未完了メンバーを一覧表示 */
+.deadline-overview-pending{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#9b343d}
+.deadline-pending-title{font-weight:750;color:#bc3a47;margin-right:2px}
+.deadline-pending-chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#fff0f1;color:#b52d3d;border:1px solid #f2c5c9;font-weight:650;line-height:1.4}
+.deadline-overview-pending.all-done{color:#268364;font-weight:700}
+
+/* Ver.51: one-tap group selection */
+.groupbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.groupbar-title{font-weight:750;white-space:nowrap;color:var(--ink)}
+.group-filter-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+.group-filter-button{appearance:none;border:1px solid #dce5ef;background:#f4f7fb;color:#405c7a;border-radius:999px;padding:10px 17px;min-height:42px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.group-filter-button:hover{background:#e7eff9;border-color:#a8c0dc}
+.group-filter-button.is-active{background:#638ab4;color:white;border-color:#638ab4;box-shadow:0 2px 7px #5279a522}
+.group-filter-button:focus-visible{outline:3px solid #a7c9ee;outline-offset:2px}
+@media(max-width:650px){.groupbar-title{width:100%}.group-filter-button{padding:9px 13px;font-size:13px}.groupbar .sub{width:100%}}
+
+/* Monthly calendar: legible date numbers on every cell state. */
+#calendarGrid .cal-cell{color:#243447;background:#fff;opacity:1}
+#calendarGrid .cal-cell .cal-number{color:#172b45!important;font-size:17px;font-weight:850;line-height:1.3}
+#calendarGrid .cal-cell.outside{background:#f1f4f8;opacity:1}
+#calendarGrid .cal-cell.outside .cal-number{color:#77869a!important}
+#calendarGrid .cal-cell.today{background:#eaf3ff;border:2px solid #477fb8}
+#calendarGrid .cal-cell.selected{background:#e7f1ff;box-shadow:inset 0 0 0 2px #477fb8}
+#calendarGrid .cal-cell.today .cal-number,#calendarGrid .cal-cell.selected .cal-number{color:#123d70!important}
+#calendarGrid .cal-cell:focus-visible{outline:3px solid #2466b0;outline-offset:2px}
+.cal-deadline-count{margin-top:5px;font-size:11px;font-weight:800;color:#a34e18}.cal-deadline-mini{font-size:11px;color:#8a4318;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}@media(max-width:700px){.cal-deadline-mini{display:none}.cal-deadline-count{font-size:10px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.ref-calendar-input{cursor:pointer!important;caret-color:transparent;padding-right:32px!important;background-image:none!important}
+.ref-calendar-popup{position:fixed;z-index:99999;width:302px;max-width:calc(100vw - 20px);padding:14px;border:1px solid #c9d8e7;border-radius:16px;background:#fff;color:#243447;box-shadow:0 16px 45px #14283d35;font-size:14px}
+.ref-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ref-calendar-head button,.ref-calendar-foot button{border:1px solid #d1dfec;background:#f1f6fc;color:#24415f;border-radius:8px;padding:6px 11px;cursor:pointer}
+.ref-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ref-calendar-grid span{text-align:center;padding:7px 0;font-size:12px;color:#65778b}
+.ref-calendar-grid button{min-width:0;height:34px;border:0;border-radius:8px;background:transparent;color:#243447;cursor:pointer}
+.ref-calendar-grid button:hover{background:#e6f0ff}.ref-calendar-grid button.selected{background:#2563eb;color:white}.ref-calendar-grid button.today:not(.selected){outline:1px solid #2563eb}
+.ref-calendar-foot{display:flex;justify-content:space-between;margin-top:12px}
+</style>
+<style>
+/* v42: compact, balanced deadline overview */
+.summary-combined .overview-stack{overflow:hidden}
+#deadlineOverviewList.deadline-overview-list{background:#fff;padding:22px 26px 24px;gap:12px}
+#deadlineOverviewList .deadline-overview-heading{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.4;margin:0;color:#26374c;letter-spacing:0}
+.deadline-overview-heading-icon{width:36px;height:36px;display:grid;place-items:center;background:#edf4fb;border-radius:11px;font-size:18px}
+#deadlineOverviewList .deadline-overview-heading small{font-size:12px;font-weight:650;color:#6483a5;background:#edf3f9;border-radius:99px;padding:4px 9px;margin-left:6px}
+#deadlineOverviewList .deadline-overview-empty{display:flex;align-items:center;gap:13px;padding:16px 18px;border:1px dashed #dce6f0;border-radius:14px;background:#f8fafc;color:#4c6077;font-size:14px}
+.deadline-empty-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#eaf1f8;color:#6384a7;font-size:20px;flex:none}
+.deadline-overview-empty strong{display:block;font-size:14px;color:#354b62;font-weight:750}
+.deadline-overview-empty small{display:block;font-size:12px;color:#8192a5;margin-top:4px;line-height:1.5}
+#deadlineOverviewList .deadline-overview-item{background:#f9fbfd;border-color:#e7edf4;padding:13px 16px}
+@media(max-width:540px){#deadlineOverviewList.deadline-overview-list{padding:17px 15px 19px}#deadlineOverviewList .deadline-overview-empty{padding:13px 11px;gap:9px}}
+</style><style>
+.deadline-person-grid{display:flex;flex-wrap:wrap;gap:9px;padding:12px 15px 15px;border-top:1px solid #e7edf4;margin-top:10px;align-items:center}
+.deadline-person-heading{flex-basis:100%;font-size:13px;font-weight:700;color:#62778e;margin-bottom:2px}
+.deadline-person{display:inline-flex;align-items:center;gap:8px;background:#f2f6fb;border:1px solid #dfe8f2;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer;color:#31455d}
+.deadline-person input{width:18px;height:18px;accent-color:#648db6;cursor:pointer}
+.deadline-task-count{font-weight:800;color:#507ba7;background:#edf4fb;padding:5px 9px;border-radius:9px;white-space:nowrap}
+@media(max-width:600px){.deadline-person{flex:1 1 40%}}
+</style>
+<style>.about-description{line-height:1.9;max-width:900px}.about-description p{margin:0 0 1.25em;white-space:normal}</style><style>:root{--bg:#f7f8fa;--ink:#09275b;--muted:#526176;--line:#d4dce5;--blue:#15386b;--blue-dark:#09275b;--blue-light:#edf2f8;--shadow:none}body{background:var(--bg)}.panel,.member-card,.btn{border-radius:4px;box-shadow:none}.summary .panel:first-child{background:#fff}.progress span{background:#15386b}.brand p{display:none}</style><style>:root{--bg:#f4f6f9;--ink:#102b53;--blue:#12366d;--blue-dark:#102b53;--shadow:none;--line:#d9e1eb;--muted:#64748b}body{background:var(--bg);padding-bottom:80px}.hubnav{display:none!important}.wrap{padding-top:24px}.brand:before{display:none}.brand h1{font-size:32px}.panel,.member-card,.btn{border-radius:8px;box-shadow:none}.obih{background:white;border-bottom:2px solid #d9a400;padding:18px max(24px,calc((100vw - 1072px)/2));font-size:25px;font-weight:850;color:#12366d}.obih b{color:#d9a400}.obin{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #d9e1eb;display:flex;justify-content:center;z-index:1000}.obin a{flex:1;max-width:180px;text-align:center;padding:14px 4px;color:#12366d;text-decoration:none;font-size:12px;font-weight:700}.obin a span{display:block;font-size:22px}.obin a.active{border-top:3px solid #d9a400}</style><style id="obifre-unified">.obifre-tabs{box-shadow:0 -2px 12px #102b5509;background:#fff!important}.obifre-tabs a{padding:10px 4px 9px!important;letter-spacing:.06em;font-size:11px!important}.obifre-tabs a span{display:flex!important;justify-content:center;align-items:center;height:25px;margin-bottom:3px}.obifre-tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.obifre-tabs a.active{border-top-color:#e4ae00!important;background:#f8fafc}.obifre-wordmark{font-size:25px;font-weight:850;letter-spacing:-1.2px;color:#153d85;white-space:nowrap}.obifre-wordmark b{color:#dca500}.obifre-section{font-size:13px;letter-spacing:.09em;font-weight:750;color:#102b55;margin-left:14px} @media(max-width:600px){.obifre-tabs a{font-size:10px!important}}</style><style>.groupbar.panel{padding:12px 16px!important;gap:10px!important;flex-wrap:nowrap!important;min-width:0}.group-filter-buttons{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;padding:3px 0}.group-filter-button{flex:none!important;border-radius:6px!important;padding:8px 12px!important;font-size:13px!important;box-shadow:none!important}.group-filter-button.is-active{background:#153b80!important;color:white!important;border-color:#153b80!important}.groupbar .sub{white-space:nowrap;width:auto!important;font-size:12px}.groupbar-title{width:auto!important;font-size:12px;letter-spacing:.08em}@media(max-width:650px){.groupbar.panel{flex-wrap:wrap!important}.group-filter-buttons{order:3;flex-basis:100%}.groupbar .sub{margin-left:auto}}</style><style>.compact-roster{display:flex!important;flex-direction:column;gap:8px}.compact-roster .member-card{display:grid;grid-template-columns:100px minmax(0,1fr) 30px;align-items:center;padding:8px 10px!important;gap:8px;border-radius:8px}.compact-roster .member-head{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0!important;border:0}.compact-roster .avatar{display:none}.compact-roster .tasks{min-width:0;padding:0!important}.roster-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:4px}.roster-item{display:flex;align-items:center;flex-direction:column;min-width:0;background:#f1f5fa;border-radius:6px;padding:5px 2px;gap:2px}.roster-item.checked{background:#e3edf8}.roster-item input{width:23px;height:23px;accent-color:#17417e;margin:0}.roster-detail{border:0;background:none;color:#17365f;font-size:10px;padding:2px;max-width:100%;cursor:pointer}.roster-detail span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;max-width:100%}.roster-dialog{border:1px solid #d5deea;border-radius:12px;padding:20px;max-width:min(90vw,480px);color:#09275b}.roster-dialog::backdrop{background:#10294b66}.roster-dialog .task-actions{display:flex;gap:6px;margin:15px 0}.compact-roster details>summary{cursor:pointer;list-style:none}.compact-roster details[open]{grid-column:1/-1}@media(max-width:650px){.compact-roster .member-card{grid-template-columns:72px minmax(0,1fr) 20px}.roster-strip{grid-template-columns:repeat(auto-fit,minmax(55px,1fr))}}</style><style id="readable-roster">.compact-roster .member-card{grid-template-columns:100px minmax(0,1fr) 76px;align-items:start;padding:12px!important;gap:12px}.compact-roster .member-head{padding-top:8px!important}.roster-strip{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}.roster-item{flex-direction:row;align-items:flex-start;padding:9px 7px;gap:7px;min-height:62px;border:1px solid #e1e7ef}.roster-item input{flex:none;width:24px;height:24px;margin-top:4px}.roster-detail{flex:1;min-width:0;text-align:left;font-size:11px;color:#526176;padding:0;line-height:1.4}.roster-detail span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-break:strict;font-size:13px;color:#102b53;font-weight:650;margin-top:3px}.roster-item.checked{background:#e5edf8;border-color:#b7cce6}.compact-roster details>summary{font-size:12px;color:#153b80;border:1px solid #d4deeb;border-radius:6px;padding:10px 5px;text-align:center;white-space:nowrap}.compact-roster details[open]>summary{width:76px}.compact-roster details[open] .add-row{display:flex!important}@media(max-width:850px){.compact-roster .member-card{grid-template-columns:minmax(0,1fr) 76px}.compact-roster .member-head{grid-column:1;flex-direction:row;align-items:center;justify-content:space-between}.compact-roster .tasks{grid-column:1/-1;grid-row:2}.compact-roster details{grid-column:2;grid-row:1}.compact-roster details[open]{grid-column:1/-1;grid-row:3}.roster-strip{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}</style><style>
+#reflectionView .ref-form{margin:16px 0 22px;padding:16px;background:#f7f9fc}#reflectionView .ref-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#reflectionView .ref-form #reflectionBody{min-height:100px}#reflectionView .ref-form>strong{display:block;margin-bottom:12px}#reflectionView .ref-toolbar{padding-top:14px;border-top:1px solid #dce5ef}.flight-groups{display:block}.flight-manage-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.flight-manage-filters label{display:grid;gap:5px;font-size:12px;font-weight:700;flex:1;min-width:110px}.flight-manage-filters select{width:100%;padding:9px;border:1px solid #cbd8e7;border-radius:7px;background:white;color:#142d50}.flight-manage-list{max-height:280px;overflow:auto;border:1px solid #dce5ef;border-radius:9px}.flight-manage-list .flight-group{display:flex;justify-content:space-between;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;background:white;padding:9px 12px;gap:12px}.flight-manage-list button{flex-shrink:0}.flight-manage-list .flight-group:last-child{border-bottom:0}@media(max-width:650px){#reflectionView .ref-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style>
+header.obifre-common{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between;flex-wrap:wrap;gap:12px!important;min-height:68px;padding:10px 20px!important;background:#fff!important;color:#102b55!important;border-top:3px solid #d9a400!important;border-bottom:1px solid #d5deea!important}
+.obifre-common .obifre-lockup{display:flex;align-items:center;gap:10px;flex-shrink:0;min-width:0;text-decoration:none;color:#102b55}
+.obifre-common .obifre-logo{width:36px;height:36px;object-fit:contain;flex-shrink:0}
+.obifre-common .obifre-wordmark{font-size:25px!important;font-weight:850;letter-spacing:-1px;color:#153d85;white-space:nowrap}
+.obifre-common .obifre-wordmark b{color:#dca500}
+header.obifre-common .obifre-section,header.obifre-common .brand-copy h1{font-size:14px!important;letter-spacing:.06em;font-weight:750;color:#102b55;margin:0!important;padding-left:12px;border-left:1px solid #d5deea;white-space:nowrap;line-height:1.5}
+.obifre-common .brand{display:flex;align-items:center;gap:0!important}
+.obifre-common .brand-copy p{display:none}
+@media(max-width:600px){header.obifre-common{padding:8px 12px!important;gap:8px!important}.obifre-common .obifre-logo{width:30px;height:30px}.obifre-common .obifre-wordmark{font-size:21px!important}header.obifre-common .obifre-section,header.obifre-common .brand-copy h1{font-size:12px!important;padding-left:8px}}
+</style>
+</head><body><style> .hubnav{box-sizing:border-box;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:10px clamp(16px,4vw,48px);background:#fff;color:#09275b;border-bottom:2px solid #d69b18;font:14px system-ui,sans-serif}.hubnav a{color:#09275b;text-decoration:none;padding:12px 0;white-space:nowrap}.hubnav .hubbrand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.09em;margin-right:auto;padding:0}.hubbrand img{width:48px;height:48px;object-fit:contain}.hubnav a[aria-current]{border-bottom:2px solid #09275b;font-weight:700}.hubnav a:focus-visible{outline:2px solid #09275b;outline-offset:3px}@media(max-width:600px){.hubnav{gap:12px}.hubnav .hubbrand{width:100%}.hubnav a{font-size:13px}}</style><main class="wrap">
+<header class="top obifre-common"><div class="brand obifre-lockup"><img class="obifre-logo" src="logo.png" alt=""><span class="obifre-wordmark">OBI<b>FRE</b></span><h1 class="obifre-section">TASKS</h1></div><div class="top-actions"><div style="display:flex;flex-direction:column;gap:4px"><span id="syncStatus" class="sub">オンライン未設定</span><span id="lastSyncTime" class="sub" style="font-size:12px">最終同期：未確認</span><span id="pendingSyncWarning" role="alert" style="color:#b91c1c;font-size:12px;font-weight:700" hidden>⚠ 未同期データがあります（他の端末に未反映）。同期保留時は管理者に連絡してください。</span></div><button class="btn" id="todayBtn">今週に戻る</button></div></header>
+<div class="groupbar panel"><span class="groupbar-title">TEAM</span><div id="groupFilter" class="group-filter-buttons" role="group" aria-label="表示する班"></div><span class="sub" id="groupCount"></span></div>
+<section class="summary summary-combined"><div class="panel overview-stack">
+<div class="deadline-overview-list" id="deadlineOverviewList" aria-label="期限付きタスクの一覧"></div>
+
+<div class="daily-overview overview-row"><div class="overview-details"><div class="summary-title">📅 選択日の進捗</div><div class="big" id="selectedDateTitle">—</div><div class="sub" id="dayHint">曜日を選んでタスクを確認</div><div class="overview-completion" id="progressText">0 / 0 タスク完了</div></div><div class="progress-donut" id="progressDonut" role="img" aria-label="選択日の進捗 0%"><div class="donut-center"><div class="donut-percent" id="percent">0%</div><div class="donut-caption">完了率</div></div></div></div>
+</div></section>
+
+<div class="view-tabs"><button class="active" id="tabDaily">日別タスク</button><button id="tabDeadline">⏰ 期限付きタスク</button><button id="tabCalendar">月間カレンダー</button><button id="tabChart">進捗グラフ</button><button id="tabMtg">🗣️ MTG議題</button><button id="tabReflection">📝 班別ふりかえりシート</button><button id="tabSharing">📣 発表共有事項</button><button id="tabAbout">Team Tasks Checklistsとは</button></div>
+
+<div id="dailyView">
+<div class="template-toolbar preflight-toolbar">
+  <div><strong>🛫 フライト前チェックリスト</strong><div class="sub">項目はサイト上で自由に追加・編集できます</div></div>
+  <div class="template-actions"><select id="preflightMember" aria-label="フライト前チェックリストの担当者"></select><button class="btn primary" id="addPreflightChecklist">＋ チェックリストを追加</button><button class="btn" id="editPreflightTemplate">テンプレートを編集</button></div>
+</div>
+<div class="template-toolbar">
+  <div><strong>✈️ フライト後チェックリスト</strong><div class="sub">選択した日付・担当者にチェックリストを追加</div></div>
+  <div class="template-actions"><select id="templateMember" aria-label="チェックリストの担当者"></select><button class="btn primary" id="addFlightChecklist">＋ チェックリストを追加</button><button class="btn" id="editFlightTemplate">テンプレートを編集</button></div>
+</div>
+<details class="panel manage-flight"><summary>⚙ チェックリストの編集・一括削除</summary><p class="sub">テンプレートの編集は次回追加分に反映されます。登録済みの項目は各タスクの「編集」から変更できます。</p><div id="flightGroups" class="flight-groups"></div></details>
+<div class="weekbar"><div class="weeknav"><button id="prevWeek" aria-label="前の週">‹</button><span id="weekLabel"></span><button id="nextWeek" aria-label="次の週">›</button></div></div>
+<div class="days" id="days"></div><div class="member-filter"><label for="memberFilter">表示するメンバー</label><select id="memberFilter"><option value="__all__">全員</option></select><input id="memberSearch" type="search" placeholder="名前で検索"><span id="memberCount" class="sub"></span></div><section class="members" id="members"></section></div>
+
+<section id="deadlineView" class="panel feature-section" hidden></section>
+
+<section id="calendarView" class="panel feature-section" hidden><div class="feature-heading"><h2>月間カレンダー</h2><div class="weeknav"><button id="prevMonth" aria-label="前月">‹</button><span id="monthLabel"></span><button id="nextMonth" aria-label="翌月">›</button></div></div><div class="calendar-filterbar"><label>班で絞り込み<select id="calendarGroupFilter" aria-label="カレンダーの班"></select></label><label>メンバーで絞り込み<select id="calendarMemberFilter" aria-label="カレンダーのメンバー"></select></label><span id="calendarFilterInfo" class="sub"></span></div><div id="calendarGrid" class="cal-grid"></div><div id="calendarDayDetails" class="calendar-day-details" aria-live="polite"></div><p class="sub">日付を選ぶと、その日のタスク一覧が表示されます。編集するときは「日別タスクへ」を押してください。</p></section>
+<section id="chartView" class="panel feature-section" hidden><div class="feature-heading"><h2>⏰ 期限付きタスクの進捗</h2></div><p class="sub" id="chartWeekLabel"></p><h3 style="margin-top:22px">班別の進捗</h3><div id="groupChartRows" class="group-stats"></div><h3>メンバー別</h3><div id="chartRows"></div></section>
+<section id="mtgView" class="panel feature-section" hidden>
+ <div class="mtg-header"><div><h2>🗣️ MTG議題ボード</h2><p class="sub">回期全体で共有する、毎日のMTG議題</p></div><div class="mtg-date-controls"><button class="btn" id="mtgPrev" type="button" aria-label="前日">‹ 前日</button><input id="mtgDate" type="date" aria-label="MTGの日付"><button class="btn" id="mtgNext" type="button" aria-label="翌日">翌日 ›</button><button class="btn" id="mtgToday" type="button">今日</button></div></div>
+ <div id="mtgSummary" class="mtg-summary"></div>
+ <form id="mtgForm" class="mtg-form"><strong>＋ MTGで話したいことを追加</strong><label>議題<textarea id="mtgText" required maxlength="1000" placeholder="例：明日のフライト予定について"></textarea></label><div class="mtg-form-footer"><label>提案者<select id="mtgAuthor"></select></label><button class="btn primary" type="button" id="mtgAddButton" onclick="return submitMtgTopic(event)">議題を追加</button></div></form><div id="mtgList" class="mtg-items" aria-live="polite"></div>
+ <p class="sub" style="margin-top:14px">確認済みの議題はチェックで管理できます。未確認の議題は「翌日に持ち越す」でコピーできます。</p>
+</section>
+<section id="reflectionView" class="panel feature-section" hidden>
+ <div class="feature-heading"><div><h2>📝 班別ふりかえりシート</h2><p class="sub">一人の気づきを、回期全体の学びに。訓練で得た教訓や改善点を共有しよう。</p></div></div>
+ <form id="reflectionForm" class="ref-form"><strong id="reflectionFormTitle">＋ ふりかえりを記入</strong><div class="ref-form-grid"><label>班<select id="reflectionPostGroup" required></select></label><label>日付<input id="reflectionPostDate" type="text" readonly inputmode="none" placeholder="📅 カレンダーから選択" autocomplete="off" required></label><label>教官<select id="reflectionPostInstructor" required></select></label><label>訓練内容<select id="reflectionPostTraining" required></select></label><label>記入者<select id="reflectionPostAuthor" required></select></label></div><label>ふりかえり欄<textarea id="reflectionBody" maxlength="12000" required placeholder="訓練や活動のふりかえりを自由に記入してください"></textarea></label><label class="ref-mtg-check"><input id="reflectionAddSharing" type="checkbox"> この学びを回期全体に共有する（発表共有事項に追加）</label><div class="ref-actions"><button class="btn" id="reflectionCancel" type="button" hidden>編集をキャンセル</button><button class="btn primary" type="button" id="reflectionSubmit" onclick="return submitReflectionDirect(event)">ふりかえりを保存</button></div></form>
+ <div class="ref-toolbar"><label>班で絞り込み<select id="reflectionGroupFilter"></select></label><label>教官で絞り込み<select id="reflectionInstructorFilter"></select></label><label>訓練内容で絞り込み<select id="reflectionTrainingFilter"></select></label><label>日付<input id="reflectionDateFilter" type="text" readonly inputmode="none" placeholder="📅 カレンダーから選択" autocomplete="off"></label><label>並び替え<select id="reflectionSort"><option value="date-desc">日付：新しい順</option><option value="date-asc">日付：古い順</option></select></label><button class="btn" id="reflectionAllDates" type="button">全日付</button><button class="btn" id="reflectionToday" type="button">今日</button></div>
+ <div id="reflectionSummary" class="sub" style="margin-bottom:12px"></div><div id="reflectionPosts" class="ref-posts" aria-live="polite"></div>
+
+</section>
+<section id="sharingView" class="panel feature-section" hidden>
+ <div class="feature-heading"><div><h2>📣 発表共有事項</h2><p class="sub">班を横断して共有された訓練のふりかえり</p></div></div>
+ <div class="ref-toolbar"><label>班<select id="sharingGroupFilter"></select></label><label>教官<select id="sharingInstructorFilter"></select></label><label>訓練内容<select id="sharingTrainingFilter"></select></label><label>並び替え<select id="sharingSort"><option value="new">日付：新しい順</option><option value="old">日付：古い順</option></select></label></div>
+ <div id="sharingSummary" class="sub" style="margin-bottom:12px"></div>
+ <details class="panel" id="sharingAuthorStatsPanel" style="margin:0 0 20px;padding:16px"><summary style="cursor:pointer;font-weight:750">📊 記入者別・発表共有割合</summary><p class="sub" style="margin:12px 0">各メンバーの登録件数と、表示中の共有事項全体に占める割合です。0件のメンバーも表示します。</p><div id="sharingAuthorStats" aria-live="polite"></div></details>
+ <div id="sharingPosts" class="ref-posts" aria-live="polite"></div>
+</section>
+<section id="aboutView" class="panel feature-section" hidden><div class="feature-heading"><div><h2>Team Tasks Checklistsとは</h2></div></div><div class="about-description"><p>このサイトは回期MTGの円滑化・活性化を目的に作成したものです</p><p>回期全体のタスク状況だけでなく、班ごとのタスク状況も一目で確認できます。各自、やるべきことを追加できるので、見た人は何をやればいいかが一目で分かります。</p><p>班別ふりかえりシートでは、各班、班員がふりかえり事項をまとめることで、MTGでのフライト共有の前に内容も整理され、円滑なMTG実施に役立ちます。仮にナイトフライトなどでMTGが実施できない場合でも、その内容を見返すことができます。また、審査前では課目ごとや教官ごとにソートをかけて、その内容を復習することもできます。</p></div></section>
+<details class="panel manage" id="peopleGroupSettings"><summary>⚙ メンバー・教官・班の管理</summary><h3 class="directory-heading">👥 メンバー一覧 <span id="memberDirectoryCount" class="directory-count"></span></h3><div class="member-controls directory-list" id="memberControls"></div><div class="member-controls"><input id="newMemberName" placeholder="メンバー名（例：Dさん）"><button class="btn primary" id="addMember">追加</button></div><div class="ref-instructor-manage"><h3 class="directory-heading">👨‍🏫 教官一覧 <span id="instructorDirectoryCount" class="directory-count"></span></h3><div id="instructorDirectory" class="member-controls directory-list" aria-live="polite"></div><label for="reflectionNewInstructor">教官の選択肢を追加</label><div class="ref-instructor-add"><input id="reflectionNewInstructor" type="text" maxlength="120" placeholder="新しい教官名"><button class="btn" type="button" id="reflectionAddInstructor">＋ 教官を登録</button></div></div><div class="ref-instructor-manage"><h3 class="directory-heading">✈️ 訓練内容の管理 <span id="trainingDirectoryCount" class="directory-count"></span></h3><div id="trainingDirectory" class="member-controls directory-list" aria-live="polite"></div><label for="newTrainingName">訓練内容の選択肢を追加</label><div class="ref-instructor-add"><input id="newTrainingName" type="text" maxlength="120" placeholder="訓練内容を入力"><button class="btn" type="button" id="addTrainingName">＋ 訓練内容を登録</button></div></div><details class="panel" id="groupManager" style="margin-top:16px;margin-bottom:0"><summary style="cursor:pointer;font-weight:750">⚙ 班の作成・メンバー割り当て</summary><div class="group-form"><input id="newGroupName" placeholder="新しい班名（例：第1班）"><button class="btn primary" id="addGroup" type="button">＋ 班を追加</button></div><div id="groupList" class="group-list"></div><h3 style="font-size:15px;margin:18px 0 8px">メンバーの所属班</h3><div id="groupMemberList"></div><p class="hint">班の削除は所属設定と班専用テンプレートのみ削除し、既存のタスクは残します。</p></details></details>
+<div class="footer">オンライン共有版：Supabase設定後、同じボードIDを使うメンバー間で同期します。</div></main><div class="toast" id="toast"></div><div id="undoDelete" hidden style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100;background:#24354b;color:white;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px #0004;align-items:center;gap:12px"><span id="undoMessage">削除しました</span><button id="undoButton" type="button" style="background:white;color:#24354b;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">元に戻す</button><button id="dismissUndo" type="button" style="background:transparent;color:white;border:0;cursor:pointer">×</button></div><div class="comment-modal" id="commentModal" hidden><div class="comment-dialog" role="dialog" aria-modal="true" aria-labelledby="commentTitle"><div class="feature-heading"><h2 id="commentTitle">タスクのコメント</h2><button class="btn" id="closeComments">閉じる</button></div><div class="sub" id="commentTask"></div><div id="commentList"></div><label class="sub" for="commentAuthor">投稿者名（任意）</label><input id="commentAuthor" placeholder="例：Aさん" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 10px"><textarea id="commentInput" placeholder="連絡事項やメモを入力"></textarea><div class="comment-actions"><button class="btn primary" id="postComment">コメントを投稿</button></div></div></div>
+<div class="comment-modal" id="editModal" hidden><div class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="editTitle"><h2 id="editTitle">タスクを編集</h2><label>タスク名</label><input id="editText"><label>備考・注意事項</label><textarea id="editNote" rows="4"></textarea><label>資料リンク名</label><input id="editResourceLabel"><label>資料URL</label><input id="editResourceUrl" placeholder="https://..."><div class="edit-actions"><button class="btn" id="cancelEdit">キャンセル</button><button class="btn primary" id="saveEdit">変更を保存</button></div></div></div><div class="comment-modal" id="templateModal" hidden><div class="edit-dialog" role="dialog" aria-modal="true"><h2 id="templateModalTitle">チェックリストのテンプレート編集</h2><p class="sub">項目名・備考・資料名を編集できます。次に一括追加するチェックリストから適用されます。</p><div id="templateEditRows"></div><button class="btn" id="addTemplateRow" type="button">＋ 項目を追加</button><div class="edit-actions"><button class="btn" id="cancelTemplateEdit">キャンセル</button><button class="btn primary" id="saveTemplateEdit">テンプレートを保存</button></div></div></div><script>
+const STORE='teamTasksPrototype_v1';const dayNames=['月','火','水','木','金','土','日'];const SUPABASE_URL='https://qwxxgoxwlvqnkyopwbcg.supabase.co';const SUPABASE_ANON_KEY='sb_publishable_22eBODYdQpJHGJ4VBkFuDw_muJjfJ4j';const BOARD_ID='班タスク共有ボード-7f3b2a9c';let sb=null, cloudReady=false, syncing=false, lastRemoteAt=0;let data=JSON.parse(localStorage.getItem(STORE)||'null')||{members:['Aさん','Bさん','Cさん'],tasks:[]};let selectedDate=new Date();let currentView="daily";let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);let activeCommentTaskId=null;let mtgSelectedDate=iso(new Date());let mtgEditingId=null;let reflectionEditingId=null;let reflectionGroupFilter="__all__";let reflectionDateFilter="";let selectedMemberFilter="__all__";let memberSearchQuery="";let selectedGroupFilter="__all__";let editingTemplateGroup="__default__";let editingTemplateKind="flight-after";let calendarGroupFilter="__all__",calendarMemberFilter="__all__",calendarSelectedDate=iso(new Date());
+function startOfWeek(d){let x=new Date(d);x.setHours(0,0,0,0);let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parse(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function fmt(d){return `${d.getMonth()+1}/${d.getDate()}`}
+
+const DEFAULT_FLIGHT_TEMPLATE=[
+ {text:'アルコールチェック'},
+ {text:'黒ログ記入（教官サイン）',note:'ログに書くのは航行時間！（飛行時間じゃないよ）',resourceLabel:'フライトログ【田中友也】'},
+ {text:'黄色ファイル記入',note:'・健康管理表\n・訓練時間表\n・課目実施回数記録表（プログレスシート）',resourceLabel:'時間管理・健康調査記録票【航大二郎】'},
+ {text:'EMS入力',resourceLabel:'EMS入力【山田健人】'},
+ {text:'COMシート記入',note:'表も裏もしっかり書けるとこ書く'},
+ {text:'教官室提出',note:'COMシートと航空日誌（黄色紙）は一緒に提出\n・間違ったら黒木教官or庶務クニミツさん\n・フライト5回までは担当教官と一緒に',resourceLabel:'COMシート【市毛優太】'},
+ {text:'Excel入力（教官室）',note:'タブ「月」「PHASE」の2箇所\nExcel保存するのを忘れない\n1人 1:00 → 2人 2:00（超過時間は反映させなくて良い）\n時間が足りないときやフライトキャンセル時は、出来なかった理由（番号）を書く ※FTDのとき欄に注意'},
+ {text:'日常評価表（教官室提出）',note:'青ファイルに綴じて教官室に提出'},
+ {text:'タイピン、名札、wingmarkを着用する（デブリ前）'},
+ {text:'撮った動画をアップする'},
+ {text:'撮影機材関係返却する'},
+ {text:'ふりかえりシート書く！',note:'ふりかえりシートちゃんとやる'},
+ {text:'明日の予定を確認する'}
+];
+let flightTemplate=JSON.parse(localStorage.getItem('flightTemplate_v1')||'null')||data.flightTemplate||DEFAULT_FLIGHT_TEMPLATE.map(x=>({...x}));
+// One-time, non-destructive registration of the requested nine groups.
+const REQUESTED_GROUP_NAMES=['A-1班','A-2班','A-3班','A-4班','B-1班','B-2班','B-3班','B-4班','B-5班'];
+function ensureRequestedGroups(){
+ if(data.requestedGroupsSeed_v61)return false;
+ if(!Array.isArray(data.groups))data.groups=[];
+ const existing=new Set(data.groups.map(g=>g.name));
+ for(const name of REQUESTED_GROUP_NAMES){
+  if(existing.has(name))continue;
+  const id=(globalThis.crypto?.randomUUID?.()||'group-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  data.groups.push({id,name});existing.add(name);
+ }
+ data.requestedGroupsSeed_v61=true;
+ return true;
+}
+// Add MIX班 once without changing the existing nine-group seed or assignments.
+function ensureMixGroup(){
+ if(!Array.isArray(data.groups))data.groups=[];
+ if(data.groups.some(g=>g.name==='MIX班'))return false;
+ const id=(globalThis.crypto?.randomUUID?.()||'group-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ data.groups.push({id,name:'MIX班'});
+ return true;
+}
+// Register A教官 through J教官 without replacing existing instructors or reflections.
+const REQUESTED_INSTRUCTOR_NAMES='ABCDEFGHIJ'.split('').map(letter=>letter+'教官');
+function ensureRequestedInstructors(){
+ if(!Array.isArray(data.instructors))data.instructors=[];
+ const existing=new Set(data.instructors.map(name=>String(name).trim()));
+ let changed=false;
+ for(const name of REQUESTED_INSTRUCTOR_NAMES){
+  if(!existing.has(name)){data.instructors.push(name);existing.add(name);changed=true}
+ }
+ if(Array.isArray(data.deletedInstructors)){
+  const before=data.deletedInstructors.length;
+  data.deletedInstructors=data.deletedInstructors.filter(name=>!REQUESTED_INSTRUCTOR_NAMES.includes(name));
+  if(data.deletedInstructors.length!==before)changed=true;
+ }
+ return changed;
+}
+// Requested member and training-option seed; add missing names only.
+const REQUESTED_MEMBER_NAMES='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter=>letter+'さん');
+const REQUESTED_TRAINING_NAMES=['SLOW FLIGHT','STALL','ENGINE FAILURE','NAV:RJCK','NAV:RJCE','NAV:RJCM','NAV:RJCN'];
+function ensureRequestedMembersAndTraining(){
+ let changed=false;
+ if(!Array.isArray(data.members))data.members=[];
+ const members=new Set(data.members.map(x=>String(x).trim()));
+ for(const name of REQUESTED_MEMBER_NAMES){if(!members.has(name)){data.members.push(name);members.add(name);changed=true}}
+ if(!Array.isArray(data.trainingNames))data.trainingNames=[];
+ const training=new Set(data.trainingNames.map(x=>String(x).trim()));
+ for(const name of REQUESTED_TRAINING_NAMES){if(!training.has(name)){data.trainingNames.push(name);training.add(name);changed=true}}
+ return changed;
+}
+function groups(){return Array.isArray(data.groups)?data.groups:[]}
+function memberGroup(name){return (data.memberGroups||{})[name]||''}
+function groupName(id){return groups().find(g=>g.id===id)?.name||'班未設定'}
+function visibleByGroup(name){return selectedGroupFilter==='__all__'||(selectedGroupFilter==='__unassigned__'?!memberGroup(name):memberGroup(name)===selectedGroupFilter)}
+function currentTemplate(groupId='__default__'){if(groupId!=='__default__'){const t=(data.groupTemplates||{})[groupId];if(Array.isArray(t))return t}return Array.isArray(data.flightTemplate)?data.flightTemplate:flightTemplate}
+function templateForMember(name){return currentTemplate(memberGroup(name)||'__default__')}
+function preflightTemplate(groupId='__default__'){
+ if(groupId!=='__default__'&&Array.isArray(data.groupPreflightTemplates?.[groupId]))return data.groupPreflightTemplates[groupId];
+ return Array.isArray(data.preflightTemplate)?data.preflightTemplate:[];
+}
+function preflightTemplateForMember(name){return preflightTemplate(memberGroup(name)||'__default__')}
+function activeTemplate(groupId){return editingTemplateKind==='flight-before'?preflightTemplate(groupId):currentTemplate(groupId)}
+
+
+function saveTemplate(items){if(editingTemplateKind==='flight-before'){if(editingTemplateGroup==='__default__')data.preflightTemplate=items;else{data.groupPreflightTemplates??={};data.groupPreflightTemplates[editingTemplateGroup]=items}}else if(editingTemplateGroup==='__default__'){data.flightTemplate=items;flightTemplate=items;localStorage.setItem('flightTemplate_v1',JSON.stringify(items))}else{data.groupTemplates??={};data.groupTemplates[editingTemplateGroup]=items}save()}
+function appendTemplateRow(t={},i=0){const root=document.getElementById('templateEditRows');const row=document.createElement('div');row.className='template-edit-row';const header=document.createElement('div');header.className='template-row-header';const label=document.createElement('strong');label.className='template-row-number';label.textContent=`項目 ${root.children.length+1}`;const del=document.createElement('button');del.className='template-row-delete';del.type='button';del.textContent='削除';del.setAttribute('aria-label','この項目を削除');del.onclick=()=>{row.remove();[...root.children].forEach((r,j)=>r.querySelector('.template-row-number').textContent=`項目 ${j+1}`)};header.append(label,del);const fields=document.createElement('div');fields.className='template-row-fields';fields.innerHTML='<label>項目名<input class="title" placeholder="例：アルコールチェック"></label><label>備考・注意事項<textarea class="note" rows="3" placeholder="必要に応じて入力"></textarea></label><div class="template-link-fields"><label>資料リンク名<input class="label" placeholder="資料名（任意）"></label><label>資料URL<input class="url" type="url" placeholder="https://...（任意）"></label></div>';fields.querySelector('.title').value=t.text||'';fields.querySelector('.note').value=t.note||'';fields.querySelector('input.label').value=t.resourceLabel||'';fields.querySelector('.url').value=t.resourceUrl||'';row.append(header,fields);root.append(row)}
+function openGroupTemplateEditor(id,kind='flight-after'){editingTemplateGroup=id;editingTemplateKind=kind;const prefix=kind==='flight-before'?'フライト前':'フライト後';document.getElementById('templateModalTitle').textContent=id==='__default__'?`${prefix}チェックリストの編集`:`${groupName(id)}の${prefix}チェックリスト編集`;openTemplateEditor()}
+
+function openTemplateEditor(){const root=document.getElementById('templateEditRows');root.replaceChildren();activeTemplate(editingTemplateGroup).forEach((t,i)=>appendTemplateRow(t,i));document.getElementById('templateModal').hidden=false}
+
+function deleteFlightGroup(groupId,member,date){deleteTasksByPredicate(t=>t.templateGroupId===groupId,`${member}・${date} のチェックリスト`)}
+function renderFlightGroups(){
+ const root=document.getElementById('flightGroups');root.replaceChildren();
+ const items=(data.tasks||[]).filter(t=>t.templateType==='flight-after'||t.templateType==='flight-before');
+ const groups=new Map();
+ for(const t of items){
+  const key=[t.date||'',t.member||'',t.templateType||'',t.templateGroupId||'legacy'].join('\u001f');
+  if(!groups.has(key))groups.set(key,{date:t.date,member:t.member,kind:t.templateType,ids:[]});
+  groups.get(key).ids.push(t.id);
+ }
+ if(!groups.size){root.textContent='登録済みチェックリストはありません';return}
+ 
+ const sorted=[...groups.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(a.member).localeCompare(String(b.member)));
+ const filters=document.createElement('div');filters.className='flight-manage-filters';
+ const list=document.createElement('div');list.className='flight-manage-list';
+ const fields=[['日付','date',[...new Set(sorted.map(g=>g.date))]],['種類','kind',['flight-before','flight-after']],['メンバー','member',[...new Set(sorted.map(g=>g.member))]]];
+ const selects=fields.map(([title,key,values])=>{const label=document.createElement('label');label.textContent=title;const sel=document.createElement('select');sel.add(new Option('すべて',''));for(const v of values)sel.add(new Option(key==='kind'?(v==='flight-before'?'フライト前':'フライト後'):v,v));sel.value=(window.flightManageFilters||{})[key]||'';label.append(sel);filters.append(label);return sel});
+ const count=document.createElement('span');count.className='sub';filters.append(count);root.append(filters,list);
+ function draw(){list.replaceChildren();window.flightManageFilters=Object.fromEntries(fields.map((f,i)=>[f[1],selects[i].value]));const visible=sorted.filter(g=>fields.every((f,i)=>!selects[i].value||g[f[1]]===selects[i].value));count.textContent=visible.length+'件';
+ for(const g of visible){
+  const wrap=document.createElement('div');wrap.className='flight-group';
+  const label=document.createElement('span');label.textContent=`${g.date} ／ ${g.member} ／ ${g.kind==='flight-before'?'フライト前':'フライト後'} ／ ${g.ids.length}項目`;
+  const btn=document.createElement('button');btn.type='button';btn.textContent='まとめて削除';
+  btn.onclick=()=>{const ids=new Set(g.ids);deleteTasksByPredicate(t=>ids.has(t.id)&&t.member===g.member&&t.date===g.date&&t.templateType===g.kind,`${g.member}・${g.date}のチェックリスト`)};
+  wrap.append(label,btn);list.append(wrap);
+ }
+ }
+ selects.forEach(sel=>sel.addEventListener('change',draw));draw();
+}
+let editingTaskId=null;
+function openTaskEditor(id){const t=data.tasks.find(x=>x.id===id);if(!t)return;editingTaskId=id;for(const [field,key] of [['editText','text'],['editNote','note'],['editResourceLabel','resourceLabel'],['editResourceUrl','resourceUrl']])document.getElementById(field).value=t[key]||'';document.getElementById('editModal').hidden=false}
+function closeTaskEditor(){document.getElementById('editModal').hidden=true;editingTaskId=null}
+function addFlightChecklist(){
+ const choice=document.getElementById('templateMember').value,date=iso(selectedDate);
+ const targets=choice==='__all__'?data.members.filter(visibleByGroup):choice==='__group__'?data.members.filter(visibleByGroup):data.members.includes(choice)?[choice]:[];
+ if(!targets.length){showToast('対象メンバーがいません');return}
+ const already=targets.filter(member=>data.tasks.some(t=>t.date===date&&t.member===member&&t.templateType==='flight-after'));
+ if(already.length&& !confirm(`${already.length}人には、この日のチェックリストが既にあります。未登録の人だけに追加しますか？`))return;
+ const actualTargets=targets.filter(name=>!already.includes(name));
+ if(!actualTargets.length){showToast('対象者全員にチェックリストがあります');return}
+ actualTargets.forEach(member=>{const template=templateForMember(member),groupId=crypto.randomUUID();template.forEach((item,index)=>data.tasks.push({id:crypto.randomUUID(),member,date,text:item.text,note:item.note||'',resourceLabel:item.resourceLabel||'',resourceUrl:item.resourceUrl||'',done:false,templateType:'flight-after',templateGroupId:groupId,templateIndex:index+1,comments:[]}))});
+ save();setView('daily');showToast(`${actualTargets.length}人にチェックリストを追加しました`);
+}
+
+function addPreflightChecklist(){
+ const choice=document.getElementById('preflightMember').value,date=iso(selectedDate);
+ const targets=choice==='__all__'?data.members.filter(visibleByGroup):data.members.includes(choice)?[choice]:[];
+ if(!targets.length){showToast('対象メンバーがいません');return}
+ const already=targets.filter(member=>data.tasks.some(t=>t.date===date&&t.member===member&&t.templateType==='flight-before'));
+ const actualTargets=targets.filter(name=>!already.includes(name));
+ if(!actualTargets.length){showToast('対象者には既にフライト前チェックリストがあります');return}
+ let added=0,empty=0;
+ actualTargets.forEach(member=>{const template=preflightTemplateForMember(member);if(!template.length){empty++;return}const groupId=crypto.randomUUID();template.forEach((item,index)=>data.tasks.push({id:crypto.randomUUID(),member,date,text:item.text,note:item.note||'',resourceLabel:item.resourceLabel||'',resourceUrl:item.resourceUrl||'',done:false,templateType:'flight-before',templateGroupId:groupId,templateIndex:index+1,comments:[]}));added++});
+ if(!added){showToast('テンプレートが空です。先に項目を追加してください');return}
+ save();setView('daily');showToast(`${added}人にフライト前チェックリストを追加しました${empty?`（未設定 ${empty}人）`:''}`);
+}
+function editTaskDetails(t){
+ const note=prompt('備考・注意事項を編集（改行可）',t.note||'');if(note===null)return;
+ const label=prompt('資料リンクの表示名（不要なら空欄）',t.resourceLabel||'');if(label===null)return;
+ const url=prompt('資料のURL（未登録なら空欄）',t.resourceUrl||'');if(url===null)return;
+ if(url.trim()&&!/^https?:\/\//i.test(url.trim())){alert('リンクは https:// または http:// で始まるURLを入力してください');return}
+ t.note=note.trim();t.resourceLabel=label.trim();t.resourceUrl=url.trim();save();
+}
+// MTG議題の登録は、フォームの送信とボタンクリックの両方から同じ処理を呼ぶ。
+// 日付選択欄の値を使用し、登録後にその日の一覧を即時再描画する。
+function submitMtgTopic(e){
+ if(e){e.preventDefault();e.stopPropagation()}
+ const field=document.getElementById('mtgText');
+ const value=field.value.trim();
+ if(!value){field.focus();showToast('議題を入力してください');return false}
+ try{
+  const chosenDate=document.getElementById('mtgDate').value||mtgSelectedDate||iso(new Date());
+  mtgSelectedDate=chosenDate;
+  const who=document.getElementById('mtgAuthor').value;
+  mtgEntries().push({id:'mtg-'+crypto.randomUUID(),date:chosenDate,text:value,author:who&&who!=='__other__'?who:'匿名',done:false,createdAt:new Date().toISOString()});
+  // 先に保存し、ほかの画面の描画エラーからMTGの表示を切り離す。
+  localStorage.setItem(STORE,JSON.stringify(data));
+  renderMtg();
+  field.value='';
+  if(sb&&cloudReady){writePending=true;flushWrites().catch(err=>{console.error('MTG同期エラー',err);setSyncStatus('同期エラー: '+(err.message||err))})}
+  showToast('議題を追加しました');
+ }catch(err){console.error('MTG議題追加エラー',err);alert('議題を追加できませんでした: '+(err.message||err))}
+ return false;
+}
+(function(){
+ const form=document.getElementById('mtgForm');
+ if(form){form.addEventListener('submit',submitMtgTopic);}
+})();
+const syncMetaKey=STORE+':sync:'+BOARD_ID;
+let syncMeta={pending:false,last:null};try{syncMeta={...syncMeta,...JSON.parse(localStorage.getItem(syncMetaKey)||'{}')}}catch(e){}
+let writePending=false,writeRunning=false;
+function paintSyncMeta(){document.getElementById('lastSyncTime').textContent='最終同期：'+(syncMeta.last?new Date(syncMeta.last).toLocaleString('ja-JP',{hour12:false}):'未確認');document.getElementById('pendingSyncWarning').hidden=!syncMeta.pending}
+function persistSyncMeta(){try{localStorage.setItem(syncMetaKey,JSON.stringify(syncMeta))}catch(e){console.error(e)}paintSyncMeta()}
+function markSyncSuccess(){syncMeta.last=new Date().toISOString();persistSyncMeta()}
+paintSyncMeta();
+function save(){syncMeta.pending=true;persistSyncMeta();localStorage.setItem(STORE,JSON.stringify(data));if(sb&&cloudReady){writePending=true;flushWrites()}render()}
+async function flushWrites(){if(writeRunning||!sb||!cloudReady)return;writeRunning=true;try{while(writePending){writePending=false;let snapshot=JSON.parse(JSON.stringify(data));let timestamp=new Date().toISOString();setSyncStatus('保存中…');let {error}=await sb.from('team_task_boards').upsert({board_id:BOARD_ID,data:snapshot,updated_at:timestamp},{onConflict:'board_id'});if(error)throw error;lastRemoteAt=Math.max(lastRemoteAt,Date.parse(timestamp));if(!writePending)syncMeta.pending=false;markSyncSuccess();setSyncStatus('同期済み')}}catch(error){writePending=true;syncMeta.pending=true;persistSyncMeta();setSyncStatus('同期エラー: '+(error.message||error));console.error(error)}finally{writeRunning=false}}
+function setSyncStatus(s){const el=document.getElementById('syncStatus');if(el)el.textContent=s;paintSyncMeta()}
+async function initCloud(){if(SUPABASE_URL.startsWith('YOUR_')||SUPABASE_ANON_KEY.startsWith('YOUR_')){setSyncStatus('オンライン未設定（ローカル保存）');return}try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);setSyncStatus('接続中…');const {data:row,error}=await sb.from('team_task_boards').select('data,updated_at').eq('board_id',BOARD_ID).maybeSingle();if(error)throw error;if(syncMeta.pending){setSyncStatus('未同期データあり（同期保留）');return}if(row&&row.data){data=row.data;if(Array.isArray(data.flightTemplate)&&data.flightTemplate.length){flightTemplate=data.flightTemplate;localStorage.setItem('flightTemplate_v1',JSON.stringify(flightTemplate))}localStorage.setItem(STORE,JSON.stringify(data));lastRemoteAt=Date.parse(row.updated_at||0);markSyncSuccess();render()}else{const {error:writeError}=await sb.from('team_task_boards').upsert({board_id:BOARD_ID,data,updated_at:new Date().toISOString()},{onConflict:'board_id'});if(writeError)throw writeError;markSyncSuccess()}cloudReady=true;if(ensureRequestedGroups() | ensureMixGroup() | ensureRequestedInstructors() | ensureRequestedMembersAndTraining())save();setSyncStatus('オンライン同期中');sb.channel('team-task-'+BOARD_ID).on('postgres_changes',{event:'*',schema:'public',table:'team_task_boards',filter:'board_id=eq.'+BOARD_ID},payload=>{if(!syncMeta.pending&&!writeRunning&&!writePending&&payload.new&&payload.new.data&&Date.parse(payload.new.updated_at||0)>lastRemoteAt){lastRemoteAt=Date.parse(payload.new.updated_at||0);syncing=true;data=payload.new.data;localStorage.setItem(STORE,JSON.stringify(data));render();if(activeCommentTaskId)renderComments();syncing=false;markSyncSuccess();setSyncStatus('最新データを同期')}}).subscribe(status=>{if(status==='SUBSCRIBED')setSyncStatus('オンライン同期中')})}catch(e){console.error('Supabase connection error:',e);setSyncStatus('接続失敗（ローカル保存）: '+(e.message||'詳細は開発者ツールを確認'))}}
+function weekDates(){let base=startOfWeek(selectedDate);return dayNames.map((_,i)=>{let d=new Date(base);d.setDate(base.getDate()+i);return d})}
+let undoSnapshot=null;
+function showUndo(before,message){undoSnapshot=before;const el=document.getElementById('undoDelete');document.getElementById('undoMessage').textContent=message;el.hidden=false;el.style.display='flex'}
+function hideUndo(){document.getElementById('undoDelete').hidden=true;document.getElementById('undoDelete').style.display='none';undoSnapshot=null}
+document.getElementById('undoButton').onclick=()=>{if(!undoSnapshot)return;data=undoSnapshot;hideUndo();save();showToast('削除を取り消しました')};
+document.getElementById('dismissUndo').onclick=hideUndo;
+function deleteTasksByPredicate(predicate,label){const before=JSON.parse(JSON.stringify(data));const count=data.tasks.filter(predicate).length;if(!count){showToast('削除対象がありません');return}data.tasks=data.tasks.filter(t=>!predicate(t));save();showUndo(before,`${label}（${count}件）を削除しました`)}
+function addGroup(){
+ const input=document.getElementById('newGroupName');const name=(input?.value||'').trim();
+ if(!name){showToast('班名を入力してください');return}
+ if(groups().some(g=>g.name===name)){showToast('同名の班があります');return}
+ try{
+  if(!Array.isArray(data.groups))data.groups=[];
+  const id=(globalThis.crypto?.randomUUID?.()||'group-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  data.groups.push({id,name});
+  if(!data.groupTemplates||typeof data.groupTemplates!=='object')data.groupTemplates={};
+  data.groupTemplates[id]=JSON.parse(JSON.stringify(currentTemplate()||[]));
+  input.value='';save();showToast('班を追加しました');
+ }catch(err){console.error('班追加エラー',err);showToast('班の追加に失敗しました: '+err.message)}
+}
+function renameGroup(id){const g=groups().find(x=>x.id===id);if(!g)return;const v=prompt('新しい班名',g.name);if(v===null||!v.trim())return;if(groups().some(x=>x.id!==id&&x.name===v.trim())){showToast('同名の班があります');return}g.name=v.trim();save()}
+function deleteGroup(id){const g=groups().find(x=>x.id===id);if(!g)return;const before=JSON.parse(JSON.stringify(data));data.groups=data.groups.filter(x=>x.id!==id);for(const [name,gid] of Object.entries(data.memberGroups||{}))if(gid===id)delete data.memberGroups[name];if(data.groupTemplates)delete data.groupTemplates[id];if(data.groupPreflightTemplates)delete data.groupPreflightTemplates[id];if(selectedGroupFilter===id)selectedGroupFilter='__all__';save();showUndo(before,`${g.name}を削除しました（タスクは維持）`)}
+function setMemberGroup(name,id){data.memberGroups??={};if(id)data.memberGroups[name]=id;else delete data.memberGroups[name];save()}
+function renderGroupManager(){const filter=document.getElementById('groupFilter');filter.replaceChildren();if(selectedGroupFilter!=='__all__'&&selectedGroupFilter!=='__unassigned__'&&!groups().some(g=>g.id===selectedGroupFilter))selectedGroupFilter='__all__';[['__all__','回期全体'],...groups().map(g=>[g.id,g.name])].forEach(([id,name])=>{const btn=document.createElement('button');btn.type='button';btn.className='group-filter-button'+(selectedGroupFilter===id?' is-active':'');btn.textContent=name;btn.setAttribute('aria-pressed',String(selectedGroupFilter===id));btn.onclick=()=>{selectedGroupFilter=id;selectedMemberFilter='__all__';render()};filter.appendChild(btn)});document.getElementById('groupCount').textContent=`対象 ${data.members.filter(visibleByGroup).length}人 / 全${data.members.length}人`;
+ const root=document.getElementById('groupList');root.replaceChildren();
+ groups().forEach(g=>{const row=document.createElement('div');row.className='group-item';const title=document.createElement('strong');title.textContent=`${g.name}（${data.members.filter(n=>memberGroup(n)===g.id).length}人）`;const actions=document.createElement('div');[['名前変更',()=>renameGroup(g.id)],['班を削除',()=>deleteGroup(g.id)]].forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=fn;actions.append(b)});row.append(title,actions);root.append(row)});
+ const members=document.getElementById('groupMemberList');members.replaceChildren();data.members.forEach(name=>{const row=document.createElement('div');row.className='group-member-line';const label=document.createElement('span');label.textContent=name;const select=document.createElement('select');select.add(new Option('班を選択',''));groups().forEach(g=>select.add(new Option(g.name,g.id)));select.value=memberGroup(name);select.onchange=()=>setMemberGroup(name,select.value);row.append(label,select);members.append(row)})}
+function deleteMemberWithUndo(name){const before=JSON.parse(JSON.stringify(data));data.members=data.members.filter(x=>x!==name);if(data.memberGroups)delete data.memberGroups[name];data.tasks=data.tasks.filter(t=>t.member!==name);save();showUndo(before,`${name}を削除しました`)}
+function showToast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+// Per-person deadline completion. Legacy boolean `done` remains for compatibility.
+function deadlinePeople(t){
+ if(t.groupId)return data.members.filter(n=>memberGroup(n)===t.groupId);
+ if(t.member)return data.members.includes(t.member)?[t.member]:[t.member];
+ return [...data.members];
+}
+function deadlinePersonDone(t,name){return t.memberDone&&Object.prototype.hasOwnProperty.call(t.memberDone,name)?!!t.memberDone[name]:!!t.done}
+function deadlineProgress(t){const people=deadlinePeople(t);if(!people.length)return {done:0,total:0,pct:0,complete:false};const done=people.filter(n=>deadlinePersonDone(t,n)).length;return {done,total:people.length,pct:Math.round(done/people.length*100),complete:done===people.length}}
+function setDeadlinePersonDone(t,name,checked){t.memberDone??={};t.memberDone[name]=checked;t.done=deadlineProgress(t).complete;save()}
+function deadlineRelevantToMember(t,name){return deadlinePeople(t).includes(name)}
+function render(){let dates=weekDates();let end=new Date(dates[6]);document.getElementById('weekLabel').textContent=`${fmt(dates[0])} – ${fmt(end)}（${dates[0].getFullYear()}年）`;
+let days=document.getElementById('days');days.innerHTML='';dates.forEach((d,i)=>{let b=document.createElement('button');b.className='day'+(iso(d)===iso(selectedDate)?' active':'')+(iso(d)===iso(new Date())?' today':'');b.innerHTML=`<div class="dow">${dayNames[i]}</div><div class="date">${d.getDate()}</div>`;b.onclick=()=>{selectedDate=d;render()};days.appendChild(b)});
+let dateKey=iso(selectedDate);document.getElementById('selectedDateTitle').textContent=`${selectedDate.getMonth()+1}月${selectedDate.getDate()}日（${dayNames[(selectedDate.getDay()+6)%7]}）`;document.getElementById('dayHint').textContent='この日のメンバー別タスク';
+let dailyTasks=data.tasks.filter(t=>t.date===dateKey&&visibleByGroup(t.member));let total=dailyTasks.length,done=dailyTasks.filter(t=>t.done).length,pct=total?Math.round(done/total*100):0;document.getElementById('percent').textContent=pct+'%';document.getElementById('progressDonut').style.setProperty('--pct',pct+'%');document.getElementById('progressDonut').setAttribute('aria-label','選択日の進捗 '+pct+'%');document.getElementById('progressText').textContent=`${done} / ${total} タスク完了`;
+let deadlines=Array.isArray(data.deadlineTasks)?data.deadlineTasks:[];let deadlineTotal=deadlines.length,deadlineDone=deadlines.filter(t=>deadlineProgress(t).complete).length,deadlinePct=deadlineTotal?Math.round(deadlineDone/deadlineTotal*100):0;
+const overviewList=document.getElementById('deadlineOverviewList');overviewList.replaceChildren();
+const overviewHeading=document.createElement('div');overviewHeading.className='deadline-overview-heading';overviewHeading.innerHTML=`<span class="deadline-overview-heading-icon">⏰</span><span>期限付きタスク <small>${deadlineTotal}件</small></span>`;overviewList.append(overviewHeading);
+if(!deadlines.length){const empty=document.createElement('div');empty.className='deadline-overview-empty';empty.innerHTML='<span class="deadline-empty-icon">☑</span><span><strong>まだタスクがありません</strong><small>期限付きタスクを追加すると、ここに進捗が表示されます</small></span>';overviewList.append(empty)}
+else{const ordered=[...deadlines].sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31'));
+ordered.forEach(t=>{const item=document.createElement('div');item.className='deadline-overview-item';
+const remainingDays=t.due?Math.round((Date.parse(t.due+'T00:00:00Z')-Date.parse(iso(new Date())+'T00:00:00Z'))/86400000):null;
+const prog=deadlineProgress(t);const urgent=!prog.complete&&remainingDays!==null&&Number.isFinite(remainingDays)&&remainingDays<3;
+if(urgent)item.classList.add('deadline-overview-urgent');
+const left=document.createElement('div');const name=document.createElement('div');name.className='deadline-overview-name';name.textContent=t.text||'（無題）';
+const meta=document.createElement('div');meta.className='deadline-overview-meta';meta.textContent=`期限：${t.due||'未設定'} ／ 担当：${t.groupId?(groups().find(g=>g.id===t.groupId)?.name||'削除済みの班'):t.member||'全体共通'} ／ ${prog.done}/${prog.total}人完了`;left.append(name,meta);
+const pendingNames=deadlinePeople(t).filter(person=>!deadlinePersonDone(t,person));
+const pending=document.createElement('div');pending.className='deadline-overview-pending';
+if(pendingNames.length){const pendingTitle=document.createElement('span');pendingTitle.className='deadline-pending-title';pendingTitle.textContent=`未完了 ${pendingNames.length}人`;pending.append(pendingTitle);pendingNames.forEach(person=>{const chip=document.createElement('span');chip.className='deadline-pending-chip';chip.textContent=person;pending.append(chip)})}
+else {pending.classList.add('all-done');pending.textContent=prog.total?'✓ 全員完了':'対象メンバーなし'}
+left.append(pending);
+if(urgent){const alert=document.createElement('span');alert.className='deadline-urgent-label';alert.textContent=remainingDays<0?`⚠ 期限切れ（${-remainingDays}日超過）`:remainingDays===0?'⚠ 今日が期限':`⚠ あと${remainingDays}日`;left.append(alert)}
+const right=document.createElement('div');const pct=document.createElement('div');pct.className='deadline-overview-percent';pct.textContent=prog.pct+'%';const track=document.createElement('div');track.className='deadline-overview-track';const fill=document.createElement('div');fill.className='deadline-overview-fill';fill.style.width=prog.pct+'%';track.append(fill);right.append(pct,track);item.append(left,right);overviewList.append(item)})}
+
+let memberSelect=document.getElementById('templateMember');let previousMember=memberSelect.value;memberSelect.replaceChildren();memberSelect.add(new Option(selectedGroupFilter==='__all__'?'全員':'表示中の班全員','__all__'));data.members.filter(visibleByGroup).forEach(name=>memberSelect.add(new Option(name,name)));memberSelect.value=(previousMember==='__all__'||data.members.filter(visibleByGroup).includes(previousMember))?previousMember:'__all__';let preSelect=document.getElementById('preflightMember');let prePrev=preSelect.value;preSelect.replaceChildren();preSelect.add(new Option(selectedGroupFilter==='__all__'?'全員':'表示中の班全員','__all__'));data.members.filter(visibleByGroup).forEach(name=>preSelect.add(new Option(name,name)));preSelect.value=(prePrev==='__all__'||data.members.filter(visibleByGroup).includes(prePrev))?prePrev:'__all__';
+let filterSelect=document.getElementById('memberFilter');filterSelect.replaceChildren();filterSelect.add(new Option('全員','__all__'));data.members.filter(visibleByGroup).forEach(name=>filterSelect.add(new Option(name,name)));if(selectedMemberFilter!=='__all__'&&!data.members.filter(visibleByGroup).includes(selectedMemberFilter))selectedMemberFilter='__all__';filterSelect.value=selectedMemberFilter;
+const visibleMembers=data.members.filter(name=>visibleByGroup(name)&&(selectedMemberFilter==='__all__'||name===selectedMemberFilter)&&name.toLocaleLowerCase().includes(memberSearchQuery.toLocaleLowerCase()));document.getElementById('memberCount').textContent=`${visibleMembers.length} / ${data.members.length}人を表示`;
+let root=document.getElementById('members');root.innerHTML='';visibleMembers.forEach((name,idx)=>{let tasks=data.tasks.filter(t=>t.date===dateKey&&t.member===name);let card=document.createElement('article');card.className='member-card';card.innerHTML=`<div class="member-head"><div class="person"><span class="avatar">${name.replace(/さん|君/g,'').slice(0,1)||'?'}</span><span>${escapeHtml(name)}</span></div><span class="member-meta">${tasks.filter(t=>t.done).length} / ${tasks.length} 完了</span></div><div class="tasks"></div><div class="add-row"><input placeholder="${escapeHtml(name)}のタスクを追加" aria-label="タスク追加"><button>追加</button></div>`;let taskBox=card.querySelector('.tasks');if(!tasks.length)taskBox.innerHTML='<div class="empty">タスクはまだありません</div>';tasks.forEach(t=>{let row=document.createElement('div');row.className='task'+(t.done?' done':'');row.innerHTML=`<input type="checkbox" ${t.done?'checked':''}><div class="task-text">${t.templateType==='flight-after'?`<span class="flight-tag">✈ 後 ${t.templateIndex||'✓'}</span> `:t.templateType==='flight-before'?`<span class="flight-tag">🛫 前 ${t.templateIndex||'✓'}</span> `:''}${escapeHtml(t.text)}${t.note?`<div class="task-note">${escapeHtml(t.note).replace(/\n/g,'<br>')}</div>`:''}${t.resourceLabel?`<div class="task-resource">📎 ${t.resourceUrl&&/^https?:\/\//i.test(t.resourceUrl)?`<a href="${escapeHtml(t.resourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.resourceLabel)}</a>`:`${escapeHtml(t.resourceLabel)} <span class="link-unset">（URL未登録）</span>`}</div>`:''}</div><div class="task-actions"><button class="comment-button" title="コメント">💬 ${Array.isArray(t.comments)?t.comments.length:0}</button><button title="編集">編集</button><button title="備考・資料リンク">備考・リンク</button><button title="削除">削除</button></div>`;row.querySelector('input').onchange=e=>{t.done=e.target.checked;save()};row.querySelectorAll('.task-actions button')[0].onclick=()=>openComments(t.id);row.querySelectorAll('.task-actions button')[1].onclick=()=>openTaskEditor(t.id);row.querySelectorAll('.task-actions button')[2].onclick=()=>openTaskEditor(t.id);row.querySelectorAll('.task-actions button')[3].onclick=()=>deleteTasksByPredicate(x=>x.id===t.id,'タスク');taskBox.appendChild(row)});let input=card.querySelector('.add-row input'),btn=card.querySelector('.add-row button');function add(){let v=input.value.trim();if(!v)return;data.tasks.push({id:crypto.randomUUID(),member:name,date:dateKey,text:v,done:false});input.value='';save()}btn.onclick=add;input.addEventListener('keydown',e=>{if(e.key==='Enter')add()});root.appendChild(card)});
+// Compact member strips with expandable task details.
+root.classList.remove('matrix-wrap');root.classList.add('compact-roster');
+for(const card of root.querySelectorAll('.member-card')){
+ const box=card.querySelector('.tasks');const tasks=[...box.querySelectorAll('.task')];
+ const strip=document.createElement('div');strip.className='roster-groups';const sections={};for(const [key,title] of [['前','フライト前'],['後','フライト後'],['他','その他']]){const group=document.createElement('section');group.className='roster-group';const heading=document.createElement('h3');heading.textContent=title;const grid=document.createElement('div');grid.className='roster-strip';group.append(heading,grid);strip.append(group);sections[key]=grid;}
+ for(const task of tasks){const label=task.querySelector('.task-text').cloneNode(true);label.querySelectorAll('.task-note,.task-resource,.flight-tag').forEach(n=>n.remove());const tag=task.querySelector('.flight-tag')?.textContent||'';const item=document.createElement('div');item.className='roster-item'+(task.classList.contains('done')?' checked':'');const check=task.querySelector('input');check.setAttribute('aria-label',label.textContent.trim());const btn=document.createElement('button');btn.type='button';btn.className='roster-detail';const number=document.createElement('small');number.className='roster-number';number.textContent=tag.replace(/[^前後0-9]/g,'').trim()||'•';btn.append(number);btn.title=label.textContent.trim();const name=document.createElement('span');name.textContent=label.textContent.trim();btn.append(name);btn.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='roster-dialog';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>dialog.close();dialog.append(task.querySelector('.task-text'),task.querySelector('.task-actions'),close);document.body.append(dialog);dialog.addEventListener('close',()=>{task.append(dialog.querySelector('.task-text'),dialog.querySelector('.task-actions'));dialog.remove()});dialog.showModal()};item.append(check,btn);sections[tag.includes('前')?'前':tag.includes('後')?'後':'他'].append(item)}
+ for(const grid of Object.values(sections)){if(!grid.children.length)grid.parentElement.remove()}
+ if(tasks.length)box.replaceChildren(strip);const add=card.querySelector('.add-row');const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='＋ 追加';summary.title='タスク追加';details.append(summary,add);card.append(details);
+}
+renderDeadlineTasks();renderCalendar();renderChart();renderMtg();renderReflections();renderFlightGroups();renderGroupManager();let controls=document.getElementById('memberControls');controls.innerHTML='';data.members.forEach(name=>{let chip=document.createElement('div');chip.className='member-chip';chip.innerHTML=`<span>${escapeHtml(name)}</span><button title="名前変更">✎</button><button title="削除">×</button>`;chip.querySelectorAll('button')[0].onclick=()=>{let v=prompt('新しいメンバー名',name);if(v&&v.trim()&&v.trim()!==name){data.members[data.members.indexOf(name)]=v.trim();data.tasks.forEach(t=>{if(t.member===name)t.member=v.trim()});if(data.memberGroups&&data.memberGroups[name]){data.memberGroups[v.trim()]=data.memberGroups[name];delete data.memberGroups[name]}save()}};chip.querySelectorAll('button')[1].onclick=()=>deleteMemberWithUndo(name);controls.appendChild(chip)});renderPeopleDirectories();
+}
+
+// Deadline tasks have a specific due date, independent of daily and historical period tasks.
+let deadlineFilter='all',deadlineSort='due',deadlineMember='__all__';
+function renderDeadlineTasks(){
+ const root=document.getElementById('deadlineView');if(!root)return;root.replaceChildren();
+ data.deadlineTasks??=[];
+ const heading=document.createElement('h2');heading.textContent='⏰ 期限付きタスク';root.append(heading);
+ const desc=document.createElement('p');desc.className='sub';desc.textContent='期限をカレンダーから選んで登録。登録後は下の「登録済みタスク一覧」に表示されます。';root.append(desc);
+ const controls=document.createElement('div');controls.className='period-controls deadline-list-filters';
+ const filterLabel=document.createElement('label');filterLabel.textContent='表示';const filter=document.createElement('select');[['open','未完了すべて'],['overdue','期限切れ'],['soon','7日以内'],['done','完了済み'],['all','すべて']].forEach(([v,t])=>filter.add(new Option(t,v)));filter.value=deadlineFilter;filter.onchange=()=>{deadlineFilter=filter.value;renderDeadlineTasks()};filterLabel.append(filter);
+ const memberLabelFilter=document.createElement('label');memberLabelFilter.textContent='担当者で絞り込み';const memberFilter=document.createElement('select');memberFilter.add(new Option('全員・共通タスク','__all__'));memberFilter.add(new Option('共通タスクのみ','__common__'));for(const name of data.members)memberFilter.add(new Option('👤 '+name,name));for(const g of groups())memberFilter.add(new Option('👥 '+g.name,'group:'+g.id));memberFilter.value=deadlineMember;memberFilter.onchange=()=>{deadlineMember=memberFilter.value;renderDeadlineTasks()};memberLabelFilter.append(memberFilter);
+ controls.append(filterLabel,memberLabelFilter);
+ const today=iso(new Date()),week=new Date();week.setDate(week.getDate()+7);const until=iso(week);
+ const scope=t=>true; // 期限付きタスクは日別の班フィルターに影響されず全件表示
+ const scoped=data.deadlineTasks.filter(t=>scope(t)&&(deadlineMember==='__all__'||(deadlineMember==='__common__'?!t.member&&!t.groupId:deadlineMember.startsWith('group:')?t.groupId===deadlineMember.slice(6):deadlineRelevantToMember(t,deadlineMember))));const done=scoped.filter(t=>deadlineProgress(t).complete).length;
+ const progress=document.createElement('p');progress.className='period-progress';progress.textContent=`${done} / ${scoped.length} 件完了 · 未完了 ${scoped.length-done} 件 · 期限切れ ${scoped.filter(t=>!deadlineProgress(t).complete&&t.due<today).length} 件`;root.append(progress);
+ function updateDeadlineList(){
+ let visible=scoped.filter(t=>deadlineFilter==='all'||(deadlineFilter==='done'?deadlineProgress(t).complete:deadlineFilter==='overdue'?!deadlineProgress(t).complete&&t.due<today:deadlineFilter==='soon'?!deadlineProgress(t).complete&&t.due>=today&&t.due<=until:!deadlineProgress(t).complete));
+ visible.sort((a,b)=>deadlineSort==='name'?(a.text||'').localeCompare(b.text||'','ja'):deadlineSort==='nameDesc'?(b.text||'').localeCompare(a.text||'','ja'):deadlineSort==='member'?(a.member||'').localeCompare(b.member||'','ja'):deadlineSort==='created'?(b.createdAt||'').localeCompare(a.createdAt||''):deadlineSort==='dueDesc'?(b.due||'').localeCompare(a.due||''):(a.due||'').localeCompare(b.due||''));
+ const old=root.querySelector('.deadline-results');if(old)old.remove();
+ const results=document.createElement('section');results.className='deadline-results';
+ const title=document.createElement('h3');title.textContent=`📋 登録済みタスク一覧（${visible.length}件 / 全${data.deadlineTasks.length}件）`;const header=document.createElement('div');header.className='deadline-results-header';header.append(title,controls);results.append(header);
+ const list=document.createElement('div');list.className='deadline-list';
+ for(const t of visible){
+  const card=document.createElement('div');const prog=deadlineProgress(t);card.className='period-card'+(prog.complete?' done':'');
+  const head=document.createElement('div');head.className='period-card-head';
+  const info=document.createElement('label');info.style.cssText='display:flex;align-items:flex-start;gap:10px;flex:1;min-width:180px';
+  const ck=document.createElement('span');ck.className='deadline-task-count';ck.textContent=prog.pct+'%';
+  const body=document.createElement('span');body.style.cssText='display:flex;flex-direction:column;gap:5px;min-width:0';
+  const taskTitle=document.createElement('strong');taskTitle.textContent=t.text;if(prog.complete)taskTitle.style.textDecoration='line-through';
+  const meta=document.createElement('span');meta.className='sub';const due=t.due||today;const status=prog.complete?'完了':due<today?'⚠ 期限切れ':due===today?'🔔 今日が期限':'期限';const assignedGroup=groups().find(g=>g.id===t.groupId);meta.textContent=`${status}：${due} · ${assignedGroup?'👥 '+assignedGroup.name:t.member?'👤 '+t.member:'全体（共通）'}`;if(!prog.complete&&due<today)meta.style.color='#d94848';body.append(taskTitle,meta);info.append(ck,body);
+  const actions=document.createElement('div');actions.className='period-card-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='編集';edit.onclick=()=>{
+   if(card.querySelector('.deadline-inline-editor'))return;
+   const editor=document.createElement('div');editor.className='deadline-inline-editor';
+   const titleLabel=document.createElement('label');titleLabel.textContent='タスク内容';
+   const textInput=document.createElement('input');textInput.type='text';textInput.value=t.text||'';textInput.placeholder='タスク内容';titleLabel.append(textInput);
+   const dateLabel=document.createElement('label');dateLabel.textContent='期限';
+   const dateInput=document.createElement('input');dateInput.type='text';dateInput.readOnly=true;dateInput.className='ref-calendar-input deadline-calendar';dateInput.value=t.due||today;dateLabel.append(dateInput);
+   const assignLabel=document.createElement('label');assignLabel.textContent='担当者・班';
+   const assignSelect=document.createElement('select');assignSelect.add(new Option('全体（共通）',''));
+   data.members.forEach(name=>assignSelect.add(new Option('👤 '+name,'member:'+name)));
+   groups().forEach(g=>assignSelect.add(new Option('👥 '+g.name,'group:'+g.id)));
+   assignSelect.value=t.groupId?'group:'+t.groupId:t.member?'member:'+t.member:'';
+   assignLabel.append(assignSelect);
+   const buttons=document.createElement('div');buttons.className='deadline-inline-actions';
+   const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.className='btn primary';saveBtn.textContent='保存';
+   const cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.textContent='キャンセル';
+   cancelBtn.onclick=()=>editor.remove();
+   saveBtn.onclick=()=>{
+    const value=textInput.value.trim();if(!value){showToast('タスク内容を入力してください');textInput.focus();return}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateInput.value)){showToast('カレンダーから期限を選択してください');return}
+    const assignee=assignSelect.value;
+    t.text=value;t.due=dateInput.value;
+    t.member=assignee.startsWith('member:')?assignee.slice(7):'';
+    t.groupId=assignee.startsWith('group:')?assignee.slice(6):null;
+    t.memberDone={};t.done=false;
+    save();showToast('タスクを更新しました');
+   };
+   buttons.append(saveBtn,cancelBtn);editor.append(titleLabel,dateLabel,assignLabel,buttons);
+   card.append(editor);textInput.focus();
+  };
+  const dueEdit=document.createElement('button');dueEdit.textContent='期限変更';dueEdit.onclick=()=>{const field=card.querySelector('.deadline-edit-date');field.hidden=false;field.click()};
+  const dateEdit=document.createElement('input');dateEdit.type='text';dateEdit.readOnly=true;dateEdit.className='deadline-edit-date ref-calendar-input deadline-calendar';dateEdit.placeholder='📅 日付を選択';dateEdit.value=t.due;dateEdit.hidden=true;dateEdit.setAttribute('aria-label','新しい期限');dateEdit.onchange=()=>{if(dateEdit.value){t.due=dateEdit.value;save()}};
+  const del=document.createElement('button');del.textContent='削除';del.onclick=()=>{if(!confirm('この期限付きタスクを削除しますか？'))return;data.deadlineTasks=data.deadlineTasks.filter(x=>x.id!==t.id);save()};
+  actions.append(edit,dueEdit,dateEdit,del);head.append(info,actions);card.append(head);
+  const people=deadlinePeople(t);const peopleBox=document.createElement('div');peopleBox.className='deadline-person-grid';
+  const peopleHeading=document.createElement('div');peopleHeading.className='deadline-person-heading';peopleHeading.textContent=`担当メンバーの完了状況（${prog.done}/${prog.total}人）`;peopleBox.append(peopleHeading);
+  if(!people.length){const empty=document.createElement('small');empty.textContent='対象メンバーがいません。班の割り当てを確認してください。';peopleBox.append(empty)}
+  for(const name of people){const person=document.createElement('label');person.className='deadline-person';const check=document.createElement('input');check.type='checkbox';check.checked=deadlinePersonDone(t,name);check.onchange=()=>setDeadlinePersonDone(t,name,check.checked);const label=document.createElement('span');label.textContent=name;person.append(check,label);peopleBox.append(person)}
+  const detail=document.createElement("details");detail.className="obifre-people";const summary=document.createElement("summary");summary.textContent=`担当者の完了状況 ${prog.done}/${prog.total}人`;detail.append(summary,peopleBox);card.append(detail);list.append(card);
+ }
+ if(!visible.length){const empty=document.createElement('p');empty.className='sub';empty.textContent='該当するタスクはありません';list.append(empty)}results.append(list);root.append(results);
+ }
+ updateDeadlineList();
+ const form=document.createElement('form');form.className='period-controls';form.noValidate=true;
+ const taskLabel=document.createElement('label');taskLabel.textContent='タスク内容';const input=document.createElement('input');input.required=true;input.placeholder='期限までにやること';taskLabel.append(input);
+ const dateLabel=document.createElement('label');dateLabel.textContent='期限';const date=document.createElement('input');date.type='text';date.readOnly=true;date.required=true;date.className='ref-calendar-input deadline-calendar';date.placeholder='📅 カレンダーから選択';date.value=today;dateLabel.append(date);
+ const memberLabel=document.createElement('label');memberLabel.textContent='担当者';const select=document.createElement('select');select.add(new Option('全体（共通）',''));for(const name of data.members)select.add(new Option('👤 '+name,'member:'+name));for(const g of groups())select.add(new Option('👥 '+g.name,'group:'+g.id));memberLabel.append(select);
+ const add=document.createElement('button');add.className='btn primary';add.textContent='＋ タスク追加';add.type='button';form.append(taskLabel,dateLabel,memberLabel,add);
+ function registerDeadlineTask(){
+  const value=input.value.trim();
+  if(!value){showToast('タスク内容を入力してください');input.focus();return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date.value)){showToast('カレンダーから期限を選んでください');return}
+  data.deadlineTasks??=[];
+  const assignment=select.value;const task={id:crypto.randomUUID(),text:value,due:date.value,member:assignment.startsWith('member:')?assignment.slice(7):'',groupId:assignment.startsWith('group:')?assignment.slice(6):null,done:false,createdAt:new Date().toISOString()};
+  data.deadlineTasks.unshift(task);
+  deadlineFilter='all';deadlineMember='__all__';deadlineSort='created';
+  try{save()}catch(err){console.error('タスク登録処理エラー',err);showToast('登録エラー：'+err.message);return}
+  const listing=document.querySelector('#deadlineView .deadline-results');
+  if(listing)listing.scrollIntoView({behavior:'smooth',block:'start'});
+  showToast('タスクを登録しました');
+ }
+ add.onclick=registerDeadlineTask;
+ form.addEventListener('submit',e=>{e.preventDefault();registerDeadlineTask()});
+ root.insertBefore(form,root.querySelector('.deadline-results'));
+}
+
+function setView(view){currentView=view;document.body.dataset.view=view;document.querySelector('header.obifre-common .obifre-section').textContent=['sharing','mtg'].includes(view)?'SHARE / MTG':view==='reflection'?'TEAM':'TASKS';const group=view==='reflection'?'TEAM':['sharing','mtg'].includes(view)?'SHARE':'TASKS';document.querySelectorAll('.view-tabs button').forEach(b=>{b.hidden=group==='TEAM'?b.id!=='tabReflection':group==='SHARE'?!['tabMtg','tabSharing'].includes(b.id):['tabMtg','tabSharing','tabReflection'].includes(b.id)});document.querySelectorAll('[data-obitab]').forEach(a=>{const active=a.dataset.obitab===group;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});['daily','deadline','calendar','chart','mtg','reflection','sharing','about'].forEach(v=>{document.getElementById(v+'View').hidden=v!==view;document.getElementById('tab'+v.charAt(0).toUpperCase()+v.slice(1)).classList.toggle('active',v===view)});render();if(view==='sharing')renderSharing()}
+function renderCalendar(){
+ const groupSelect=document.getElementById('calendarGroupFilter'),memberSelect=document.getElementById('calendarMemberFilter');
+ const oldGroup=calendarGroupFilter,oldMember=calendarMemberFilter;
+ groupSelect.replaceChildren(new Option('すべての班','__all__'));
+ groups().forEach(g=>groupSelect.add(new Option(g.name,g.id)));
+ 
+ if(![...groupSelect.options].some(o=>o.value===oldGroup))calendarGroupFilter='__all__';
+ groupSelect.value=calendarGroupFilter;
+ const allowed=data.members.filter(n=>calendarGroupFilter==='__all__'||(calendarGroupFilter==='__unassigned__'?!memberGroup(n):memberGroup(n)===calendarGroupFilter));
+ memberSelect.replaceChildren(new Option('全員','__all__'));
+ allowed.forEach(n=>memberSelect.add(new Option(n,n)));
+ if(!allowed.includes(oldMember))calendarMemberFilter='__all__';
+ memberSelect.value=calendarMemberFilter;
+ document.getElementById('calendarFilterInfo').textContent=`${allowed.length}人が対象`;
+ const matches=t=>allowed.includes(t.member)&&(calendarMemberFilter==='__all__'||t.member===calendarMemberFilter);
+ const deadlineMatches=t=>{const people=deadlinePeople(t);if(!t.member&&!t.groupId)return calendarGroupFilter==='__all__'&&calendarMemberFilter==='__all__';return people.some(n=>allowed.includes(n)&&(calendarMemberFilter==='__all__'||n===calendarMemberFilter))};
+ const deadlinesFor=key=>(Array.isArray(data.deadlineTasks)?data.deadlineTasks:[]).filter(t=>t.due===key&&deadlineMatches(t));
+ const grid=document.getElementById('calendarGrid');grid.replaceChildren();
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();document.getElementById('monthLabel').textContent=`${y}年${m+1}月`;
+ dayNames.forEach(n=>{const x=document.createElement('div');x.className='cal-dow';x.textContent=n;grid.appendChild(x)});
+ const offset=(new Date(y,m,1).getDay()+6)%7,daysInMonth=new Date(y,m+1,0).getDate(),count=Math.ceil((offset+daysInMonth)/7)*7;
+ for(let i=0;i<count;i++){
+  const d=new Date(y,m,1-offset+i),key=iso(d),tasks=data.tasks.filter(t=>t.date===key&&matches(t)),done=tasks.filter(t=>t.done).length;
+  const b=document.createElement('button');b.type='button';b.className='cal-cell'+(d.getMonth()!==m?' outside':'')+(key===iso(new Date())?' today':'')+(key===calendarSelectedDate?' selected':'');
+  const number=document.createElement('div');number.className='cal-number';number.textContent=d.getDate();b.appendChild(number);
+  if(tasks.length){const countEl=document.createElement('div');countEl.className='cal-count';countEl.textContent=`${done}/${tasks.length} 完了`;b.appendChild(countEl);const track=document.createElement('div');track.className='cal-progress';const fill=document.createElement('span');fill.style.width=`${done/tasks.length*100}%`;track.appendChild(fill);b.appendChild(track)}
+  else{const countEl=document.createElement('div');countEl.className='cal-count';countEl.textContent='予定なし';b.appendChild(countEl)}
+  const dueTasks=deadlinesFor(key);if(dueTasks.length){const dueCount=document.createElement('div');dueCount.className='cal-deadline-count';dueCount.textContent=`⏰ 期限 ${dueTasks.length}件`;b.appendChild(dueCount)}
+  dueTasks.slice(0,2).forEach(t=>{const x=document.createElement('div');x.className='cal-deadline-mini';x.textContent='⏰ '+t.text;b.appendChild(x)});
+  tasks.slice(0,2).forEach(t=>{const x=document.createElement('div');x.className='cal-mini';x.textContent=(t.done?'✓ ':'• ')+t.member+' '+t.text;b.appendChild(x)});
+  b.onclick=()=>{calendarSelectedDate=key;if(d.getMonth()!==m)calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()};grid.appendChild(b)
+ }
+ const detail=document.getElementById('calendarDayDetails');detail.replaceChildren();
+ const heading=document.createElement('div');heading.className='calendar-detail-head';const title=document.createElement('strong');const parts=calendarSelectedDate.split('-');title.textContent=`${Number(parts[1])}月${Number(parts[2])}日のタスク`;heading.appendChild(title);
+ const open=document.createElement('button');open.type='button';open.className='btn primary';open.textContent='日別タスクへ';open.onclick=()=>{const [yy,mm,dd]=calendarSelectedDate.split('-').map(Number);selectedDate=new Date(yy,mm-1,dd);setView('daily')};heading.appendChild(open);detail.appendChild(heading);
+ const selectedTasks=data.tasks.filter(t=>t.date===calendarSelectedDate&&matches(t));const tally=document.createElement('p');tally.className='sub';tally.textContent=`${selectedTasks.filter(t=>t.done).length} / ${selectedTasks.length} 完了`;detail.appendChild(tally);
+ if(!selectedTasks.length){const empty=document.createElement('p');empty.className='sub';empty.textContent='この条件のタスクはありません。';detail.appendChild(empty)}
+ else{const list=document.createElement('div');list.className='calendar-task-list';selectedTasks.forEach(t=>{const row=document.createElement('div');row.className='calendar-task-row';const mark=document.createElement('span');mark.textContent=t.done?'✓':'○';mark.className=t.done?'calendar-done':'';const desc=document.createElement('span');desc.textContent=`${t.member} — ${t.text}`;row.append(mark,desc);list.appendChild(row)});detail.appendChild(list)}
+ const dueDetails=deadlinesFor(calendarSelectedDate);if(dueDetails.length){const h=document.createElement('strong');h.textContent=`⏰ この日が期限のタスク（${dueDetails.length}件）`;detail.appendChild(h);const list=document.createElement('div');list.className='calendar-task-list';dueDetails.forEach(t=>{const row=document.createElement('div');row.className='calendar-task-row';const mark=document.createElement('span');mark.textContent=deadlineProgress(t).complete?'✓':'⏰';const desc=document.createElement('span');desc.textContent=`${t.text}（${t.groupId?groupName(t.groupId):t.member||'全体'}）`;row.append(mark,desc);list.appendChild(row)});detail.appendChild(list)}
+}
+
+function renderChart(){
+ const root=document.getElementById('chartRows');root.replaceChildren();
+ const tasks=Array.isArray(data.deadlineTasks)?data.deadlineTasks:[];
+ document.getElementById('chartWeekLabel').textContent='登録済みの期限付きタスクを集計（期限に関係なく全件）';
+ const members=data.members.filter(visibleByGroup);
+ members.forEach(name=>{
+  const assigned=tasks.filter(t=>deadlineRelevantToMember(t,name));
+  const done=assigned.filter(t=>deadlinePersonDone(t,name)).length;
+  appendDeadlineChartRow(root,name,done,assigned.length);
+ });
+ if(!members.length)root.textContent='対象のメンバーがいません';
+ renderGroupChart();
+}
+function appendDeadlineChartRow(root,label,done,total){
+ const pct=total?Math.round(done/total*100):0;
+ const row=document.createElement('div');row.className='chart-row';
+ const nameEl=document.createElement('div');nameEl.className='chart-name';nameEl.textContent=label;
+ const track=document.createElement('div');track.className='chart-track';
+ const fill=document.createElement('div');fill.className='chart-fill';fill.style.width=pct+'%';track.append(fill);
+ const stat=document.createElement('div');stat.className='chart-stat';stat.textContent=`${pct}% (${done}/${total})`;
+ row.append(nameEl,track,stat);root.append(row);
+}
+function renderGroupChart(){
+ const root=document.getElementById('groupChartRows');root.replaceChildren();
+ const tasks=Array.isArray(data.deadlineTasks)?data.deadlineTasks:[];
+ const entries=[...groups()].filter(g=>selectedGroupFilter==='__all__'||g.id===selectedGroupFilter);
+ entries.forEach(g=>{
+  const members=data.members.filter(n=>g.id==='__unassigned__'?!memberGroup(n):memberGroup(n)===g.id);
+  let total=0,done=0;
+  for(const t of tasks){for(const name of members){if(deadlineRelevantToMember(t,name)){total++;if(deadlinePersonDone(t,name))done++}}}
+  appendDeadlineChartRow(root,`${g.name} (${members.length}人)`,done,total);
+ });
+ if(!entries.length)root.textContent='対象の班がありません';
+}
+function openComments(id){activeCommentTaskId=id;document.getElementById('commentModal').hidden=false;renderComments();document.getElementById('commentInput').focus()}
+function renderComments(){let t=data.tasks.find(t=>t.id===activeCommentTaskId);if(!t){closeComments();return}document.getElementById('commentTask').textContent=`${t.member} / ${t.date} / ${t.text}`;let list=document.getElementById('commentList');list.innerHTML='';let comments=Array.isArray(t.comments)?t.comments:[];if(!comments.length){let p=document.createElement('div');p.className='empty-comments';p.textContent='コメントはまだありません';list.appendChild(p)}comments.forEach(c=>{let item=document.createElement('div');item.className='comment-item';let meta=document.createElement('div');meta.className='comment-meta';meta.textContent=(c.author||'匿名')+' ・ '+new Date(c.createdAt).toLocaleString('ja-JP');let body=document.createElement('div');body.textContent=c.text;let del=document.createElement('button');del.className='comment-delete';del.textContent='削除';del.onclick=()=>{const before=JSON.parse(JSON.stringify(data));t.comments=t.comments.filter(x=>x.id!==c.id);save();renderComments();showUndo(before,'コメントを削除しました')};item.append(del,meta,body);list.appendChild(item)})}
+function closeComments(){activeCommentTaskId=null;document.getElementById('commentModal').hidden=true}
+document.getElementById('closeComments').onclick=closeComments;document.getElementById('commentModal').addEventListener('click',e=>{if(e.target.id==='commentModal')closeComments()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('commentModal').hidden)closeComments()});document.getElementById('postComment').onclick=()=>{let t=data.tasks.find(t=>t.id===activeCommentTaskId),input=document.getElementById('commentInput'),message=input.value.trim();if(!t||!message)return;if(!Array.isArray(t.comments))t.comments=[];t.comments.push({id:crypto.randomUUID(),author:document.getElementById('commentAuthor').value.trim()||'匿名',text:message,createdAt:new Date().toISOString()});input.value='';save();renderComments()};
+document.getElementById('saveEdit').onclick=()=>{const t=data.tasks.find(x=>x.id===editingTaskId);if(!t)return;const name=document.getElementById('editText').value.trim(),url=document.getElementById('editResourceUrl').value.trim();if(!name){alert('タスク名を入力してください');return}if(url&&!/^https?:\/\//i.test(url)){alert('URLは http:// または https:// で始めてください');return}t.text=name;t.note=document.getElementById('editNote').value.trim();t.resourceLabel=document.getElementById('editResourceLabel').value.trim();t.resourceUrl=url;closeTaskEditor();save();showToast('タスクを編集しました')};
+document.getElementById('cancelEdit').onclick=closeTaskEditor;
+document.getElementById('addPreflightChecklist').onclick=addPreflightChecklist;
+document.getElementById('editPreflightTemplate').onclick=()=>openGroupTemplateEditor(selectedGroupFilter==='__all__'||selectedGroupFilter==='__unassigned__'?'__default__':selectedGroupFilter,'flight-before');
+document.getElementById('editFlightTemplate').onclick=()=>openGroupTemplateEditor(selectedGroupFilter==='__all__'||selectedGroupFilter==='__unassigned__'?'__default__':selectedGroupFilter);
+document.getElementById('cancelTemplateEdit').onclick=()=>document.getElementById('templateModal').hidden=true;
+document.getElementById('addTemplateRow').onclick=()=>appendTemplateRow();document.getElementById('saveTemplateEdit').onclick=()=>{const items=[...document.querySelectorAll('#templateEditRows .template-edit-row')].map(row=>({text:row.querySelector('.title').value.trim(),note:row.querySelector('.note').value.trim(),resourceLabel:row.querySelector('.label').value.trim(),resourceUrl:row.querySelector('.url').value.trim()}));if(items.some(t=>!t.text)){alert('すべての項目名を入力してください');return}if(items.some(t=>t.resourceUrl&&!/^https?:\/\//i.test(t.resourceUrl))){alert('URLはhttp://かhttps://から入力してください');return}saveTemplate(items);document.getElementById('templateModal').hidden=true;showToast('テンプレートを保存しました')};
+
+document.getElementById('addGroup').onclick=addGroup;document.getElementById('memberFilter').onchange=e=>{selectedMemberFilter=e.target.value;render()};document.getElementById('memberSearch').oninput=e=>{memberSearchQuery=e.target.value;render()};document.getElementById('addFlightChecklist').onclick=addFlightChecklist;document.getElementById('tabDaily').onclick=()=>setView('daily');document.getElementById('tabDeadline').onclick=()=>setView('deadline');document.getElementById('tabCalendar').onclick=()=>{calendarMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);setView('calendar')};document.getElementById('tabChart').onclick=()=>setView('chart');document.getElementById('tabMtg').onclick=()=>setView('mtg');document.getElementById('tabReflection').onclick=()=>setView('reflection');document.getElementById('tabSharing').onclick=()=>setView('sharing');document.getElementById('tabAbout').onclick=()=>setView('about');
+document.getElementById('mtgDate').onchange=e=>{if(e.target.value){mtgSelectedDate=e.target.value;mtgEditingId=null;renderMtg()}};
+document.getElementById('mtgPrev').onclick=()=>{const d=parse(mtgSelectedDate);d.setDate(d.getDate()-1);mtgSelectedDate=iso(d);mtgEditingId=null;renderMtg()};
+document.getElementById('mtgNext').onclick=()=>{const d=parse(mtgSelectedDate);d.setDate(d.getDate()+1);mtgSelectedDate=iso(d);mtgEditingId=null;renderMtg()};
+document.getElementById('mtgToday').onclick=()=>{mtgSelectedDate=iso(new Date());mtgEditingId=null;renderMtg()};
+document.getElementById('calendarGroupFilter').onchange=e=>{calendarGroupFilter=e.target.value;calendarMemberFilter='__all__';renderCalendar()};document.getElementById('calendarMemberFilter').onchange=e=>{calendarMemberFilter=e.target.value;renderCalendar()};document.getElementById('prevMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+
+// MTG agenda entries share the existing Supabase board JSON.
+function mtgEntries(){if(!Array.isArray(data.mtgTopics))data.mtgTopics=[];return data.mtgTopics}
+function mtgMakeButton(label,fn,cls='btn'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;return b}
+function renderMtg(){
+ const dateInput=document.getElementById('mtgDate');if(!dateInput)return;
+ dateInput.value=mtgSelectedDate;
+ const authorSelect=document.getElementById('mtgAuthor');const previous=authorSelect.value;authorSelect.replaceChildren();authorSelect.add(new Option('名前を選択',''));(Array.isArray(data.members)?data.members:[]).forEach(name=>authorSelect.add(new Option(name,name)));authorSelect.add(new Option('その他（匿名）','__other__'));authorSelect.value=[...authorSelect.options].some(o=>o.value===previous)?previous:'';
+ const entries=mtgEntries().filter(x=>x.date===mtgSelectedDate).sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''));
+ const done=entries.filter(x=>x.done).length;
+ document.getElementById('mtgSummary').textContent=`${entries.length}件の議題 ・ ${done}件確認済み ・ ${entries.length-done}件未確認`;
+ const root=document.getElementById('mtgList');root.replaceChildren();
+ if(!entries.length){const empty=document.createElement('div');empty.className='mtg-empty';empty.textContent='この日の議題はまだありません。下のフォームから追加できます。';root.append(empty)}
+ entries.forEach(topic=>{
+  const row=document.createElement('article');row.className='mtg-item'+(topic.done?' is-done':'');
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!topic.done;check.setAttribute('aria-label','確認済みにする');check.onchange=()=>{const t=mtgEntries().find(x=>x.id===topic.id);if(t){t.done=check.checked;save()}};
+  const main=document.createElement('div');main.className='mtg-item-main';const title=document.createElement('div');title.className='mtg-item-title';title.textContent=topic.text;
+  const meta=document.createElement('div');meta.className='mtg-item-meta';meta.textContent=`提案：${topic.author||'匿名'} ・ ${topic.createdAt?new Date(topic.createdAt).toLocaleString('ja-JP'):''}`;
+  main.append(title,meta);
+  const actions=document.createElement('div');actions.className='mtg-item-actions';
+  actions.append(mtgMakeButton('編集',()=>{mtgEditingId=topic.id;renderMtg()}));
+  if(!topic.done)actions.append(mtgMakeButton('翌日に持ち越す',()=>{
+   const next=parse(topic.date);next.setDate(next.getDate()+1);const nextDate=iso(next);
+   if(mtgEntries().some(x=>x.carriedFrom===topic.id&&x.date===nextDate)){showToast('すでに翌日に持ち越し済みです');return}
+   mtgEntries().push({id:'mtg-'+crypto.randomUUID(),date:nextDate,text:topic.text,author:topic.author,done:false,createdAt:new Date().toISOString(),carriedFrom:topic.id});save();showToast('翌日の議題に追加しました')
+  }));
+  actions.append(mtgMakeButton('削除',()=>{const before=JSON.parse(JSON.stringify(data));data.mtgTopics=mtgEntries().filter(x=>x.id!==topic.id);if(mtgEditingId===topic.id)mtgEditingId=null;save();showUndo(before,'議題を削除しました')},'btn'));
+  row.append(check,main,actions);
+  if(mtgEditingId===topic.id){const edit=document.createElement('div');edit.className='mtg-editbox';const input=document.createElement('textarea');input.value=topic.text;input.maxLength=1000;const name=document.createElement('input');name.value=topic.author||'';name.placeholder='提案者名';const controls=document.createElement('div');controls.className='mtg-editbox-actions';controls.append(mtgMakeButton('保存',()=>{if(!input.value.trim()){showToast('議題を入力してください');return}const t=mtgEntries().find(x=>x.id===topic.id);if(t){t.text=input.value.trim();t.author=name.value.trim()||'匿名';mtgEditingId=null;save()}},'btn primary'),mtgMakeButton('キャンセル',()=>{mtgEditingId=null;renderMtg()}));edit.append(input,name,controls);main.append(edit)}
+  root.append(row)
+ });
+}
+
+
+// Reflections are stored in the existing shared board JSON (no new SQL tables).
+function trainingNames(){return [...new Set((data.trainingNames||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function renderTrainingDirectory(){
+ const root=document.getElementById('trainingDirectory');if(!root)return;
+ const names=trainingNames();document.getElementById('trainingDirectoryCount').textContent=`（${names.length}件）`;root.replaceChildren();
+ if(!names.length){const empty=document.createElement('span');empty.className='directory-empty';empty.textContent='訓練内容はまだ登録されていません';root.append(empty)}
+ names.forEach(name=>{
+  const line=document.createElement('div');line.className='member-controls';const title=document.createElement('span');title.textContent=name;
+  const edit=refButton('編集',()=>{const next=prompt('訓練内容を変更',name);if(next===null)return;const clean=next.trim();if(!clean){showToast('訓練内容を入力してください');return}if(clean!==name&&trainingNames().includes(clean)){showToast('同じ訓練内容が登録済みです');return}data.trainingNames=(data.trainingNames||[]).map(n=>n===name?clean:n);reflectionEntries().forEach(p=>{if(p.training===name)p.training=clean});save();renderReflections()});
+  const del=refButton('削除',()=>{if(!confirm(`「${name}」を選択肢から削除しますか？（過去のふりかえりは残ります）`))return;data.trainingNames=(data.trainingNames||[]).filter(n=>n!==name);save();renderReflections()});
+  line.append(title,edit,del);root.append(line);
+ });
+}
+function registerTrainingName(){const input=document.getElementById('newTrainingName');const name=input.value.trim();if(!name){showToast('訓練内容を入力してください');return}if(trainingNames().includes(name)){showToast('登録済みの訓練内容です');return}data.trainingNames??=[];data.trainingNames.push(name);input.value='';save();renderReflections();document.getElementById('reflectionPostTraining').value=name;showToast('訓練内容を登録しました')}
+function reflectionEntries(){if(!Array.isArray(data.reflections))data.reflections=[];return data.reflections}
+function refButton(label,handler,cls='btn'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=handler;return b}
+function refSelect(select,items,placeholder){const previous=select.value;select.replaceChildren();if(placeholder)select.add(new Option(placeholder,''));items.forEach(([label,value])=>select.add(new Option(label,value)));if([...select.options].some(o=>o.value===previous))select.value=previous}
+function renderPeopleDirectories(){
+ const memberCount=document.getElementById('memberDirectoryCount');
+ if(memberCount)memberCount.textContent=`（${(data.members||[]).length}人）`;
+ const root=document.getElementById('instructorDirectory');
+ if(!root)return;
+ const names=reflectionInstructorNames();
+ document.getElementById('instructorDirectoryCount').textContent=`（${names.length}人）`;
+ root.replaceChildren();
+ if(!names.length){const empty=document.createElement('span');empty.className='directory-empty';empty.textContent='まだ教官が登録されていません';root.append(empty);return}
+ names.forEach(name=>{
+  const chip=document.createElement('span');chip.className='instructor-chip';
+  const label=document.createElement('span');label.textContent=name;
+  const edit=refButton('✎',()=>{
+    const next=prompt('教官名を変更',name);
+    if(next===null)return;
+    const clean=next.trim();
+    if(!clean){showToast('教官名を入力してください');return}
+    if(clean!==name&&reflectionInstructorNames().includes(clean)){showToast('その教官は登録済みです');return}
+    if(clean===name)return;
+    data.instructors??=[];
+    data.instructors=data.instructors.filter(n=>n!==name);
+    data.instructors.push(clean);
+    data.deletedInstructors??=[];
+    if(!data.deletedInstructors.includes(name))data.deletedInstructors.push(name);
+    data.deletedInstructors=data.deletedInstructors.filter(n=>n!==clean);
+    reflectionEntries().forEach(p=>{if(p.instructor===name)p.instructor=clean});
+    const filter=document.getElementById('reflectionInstructorFilter');
+    if(filter.value===name)filter.value='__all__';
+    save();showToast('教官名を変更しました');
+  });
+  edit.title='教官名を編集';edit.setAttribute('aria-label',name+'を編集');
+  const remove=refButton('×',()=>{
+    // Remove from the selectable directory, but preserve historical reflections.
+    const before=JSON.parse(JSON.stringify(data));
+    data.instructors=(data.instructors||[]).filter(n=>String(n).trim()!==name);
+    data.deletedInstructors=Array.from(new Set([...(data.deletedInstructors||[]),name]));
+    const filter=document.getElementById('reflectionInstructorFilter');
+    if(filter.value===name)filter.value='__all__';
+    // Immediately update the visible directory, then persist and offer undo.
+    save();
+    showUndo(before,`教官「${name}」を削除しました`);
+  });
+  remove.type='button';remove.title='教官を削除（取り消し可能）';remove.setAttribute('aria-label',name+'を削除');
+  chip.append(label,edit,remove);root.append(chip);
+ });
+}
+function reflectionInstructorNames(){const deleted=new Set(data.deletedInstructors||[]);return [...new Set([...(data.instructors||[]),...reflectionEntries().map(p=>p.instructor||'')].map(x=>String(x).trim()).filter(n=>n&&!deleted.has(n)))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function reflectionText(p){return p.body??[p.good&&`よかったこと：${p.good}`,p.issue&&`改善したいこと：${p.issue}`,p.next&&`次に活かすこと：${p.next}`].filter(Boolean).join('\n\n')}
+function refResetForm(){reflectionEditingId=null;document.getElementById('reflectionForm').reset();document.getElementById('reflectionPostDate').value=iso(new Date());document.getElementById('reflectionFormTitle').textContent='＋ ふりかえりを記入';document.getElementById('reflectionSubmit').textContent='ふりかえりを保存';document.getElementById('reflectionCancel').hidden=true;renderReflections()}
+function addReflectionToMtg(post){const targetDate=post.date;const body=reflectionText(post).trim();if(!body){showToast('ふりかえり欄が空です');return false}if(mtgEntries().some(t=>t.reflectionSource===post.id&&t.date===targetDate)){showToast('すでに当日のMTG議題に追加されています');return false}mtgEntries().push({id:'mtg-'+crypto.randomUUID(),date:targetDate,text:`【${groupName(post.groupId)}・${post.instructor||'教官未記入'}】\n${body}`,author:post.author||'匿名',done:false,createdAt:new Date().toISOString(),reflectionSource:post.id});return true}
+function renderReflections(){
+ const groupsList=groups();const gf=document.getElementById('reflectionGroupFilter');if(!gf)return;
+ const old=reflectionGroupFilter;gf.replaceChildren();gf.add(new Option('すべての班','__all__'));groupsList.forEach(g=>gf.add(new Option(g.name,g.id)));gf.value=[...gf.options].some(o=>o.value===old)?old:'__all__';reflectionGroupFilter=gf.value;
+ const pg=document.getElementById('reflectionPostGroup');refSelect(pg,groupsList.map(g=>[g.name,g.id]),'班を選択');
+ const author=document.getElementById('reflectionPostAuthor');refSelect(author,(data.members||[]).map(n=>[n,n]),'記入者を選択');
+ const postInstructor=document.getElementById('reflectionPostInstructor');refSelect(postInstructor,reflectionInstructorNames().map(n=>[n,n]),'教官を選択');
+ const trainingSelect=document.getElementById('reflectionPostTraining');refSelect(trainingSelect,trainingNames().map(n=>[n,n]),'訓練内容を選択');renderTrainingDirectory();
+ const instructorFilter=document.getElementById('reflectionInstructorFilter');const previous=instructorFilter.value||'__all__';const instructors=reflectionInstructorNames();instructorFilter.replaceChildren();instructorFilter.add(new Option('すべての教官','__all__'));instructors.forEach(n=>instructorFilter.add(new Option(n||'未記入',n||'__blank__')));instructorFilter.value=[...instructorFilter.options].some(o=>o.value===previous)?previous:'__all__';
+ const trainingFilter=document.getElementById('reflectionTrainingFilter');const previousTraining=trainingFilter.value||'__all__';const trainingOptions=[...new Set([...trainingNames(),...reflectionEntries().map(p=>p.training||'').filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ja'));trainingFilter.replaceChildren();trainingFilter.add(new Option('すべての訓練内容','__all__'));trainingOptions.forEach(n=>trainingFilter.add(new Option(n,n)));trainingFilter.value=[...trainingFilter.options].some(o=>o.value===previousTraining)?previousTraining:'__all__';
+ document.getElementById('reflectionDateFilter').value=reflectionDateFilter;
+ const instructorValue=instructorFilter.value;const sort=document.getElementById('reflectionSort').value;
+ const filtered=reflectionEntries().filter(p=>(reflectionGroupFilter==='__all__'||p.groupId===reflectionGroupFilter)&&(!reflectionDateFilter||p.date===reflectionDateFilter)&&(instructorValue==='__all__'||(p.instructor||'')===(instructorValue==='__blank__'?'':instructorValue))&&(trainingFilter.value==='__all__'||(p.training||'')===trainingFilter.value)).sort((a,b)=>{const byDate=(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||'');if(sort==='date-asc')return -byDate;return byDate});
+ document.getElementById('reflectionSummary').textContent=`${filtered.length}件のふりかえりを表示${reflectionDateFilter?' ・ '+reflectionDateFilter:' ・ 全日付'}`;
+ const root=document.getElementById('reflectionPosts');root.replaceChildren();
+ if(!filtered.length){const e=document.createElement('div');e.className='ref-empty';e.textContent='この条件のふりかえりはまだありません。下のフォームから記入できます。';root.append(e)}
+ filtered.forEach(post=>{
+  const card=document.createElement('article');card.className='ref-post';const header=document.createElement('div');header.className='ref-post-header';const heading=document.createElement('div');const h=document.createElement('h3');h.textContent=groupName(post.groupId);const meta=document.createElement('div');meta.className='sub';meta.textContent=`${post.date} ・ 教官：${post.instructor||'未記入'} ・ 記入者：${post.author||'匿名'}`;heading.append(h,meta);if(post.training){const trainingMeta=document.createElement('div');trainingMeta.className='sub';trainingMeta.textContent='訓練内容：'+post.training;heading.append(trainingMeta)}const actions=document.createElement('div');actions.className='ref-actions';
+  actions.append(refButton('編集',()=>{reflectionEditingId=post.id;document.getElementById('reflectionFormTitle').textContent='ふりかえりを編集';document.getElementById('reflectionSubmit').textContent='変更を保存';document.getElementById('reflectionCancel').hidden=false;document.getElementById('reflectionPostGroup').value=post.groupId;document.getElementById('reflectionPostDate').value=post.date;document.getElementById('reflectionPostInstructor').value=post.instructor||'';if(post.training&&!trainingNames().includes(post.training))document.getElementById('reflectionPostTraining').add(new Option(post.training,post.training));document.getElementById('reflectionPostTraining').value=post.training||'';document.getElementById('reflectionPostAuthor').value=post.author||'';document.getElementById('reflectionBody').value=reflectionText(post);document.getElementById('reflectionAddSharing').checked=sharingEntries().some(x=>x.reflectionSource===post.id);document.getElementById('reflectionForm').scrollIntoView({behavior:'smooth',block:'start'})}));
+  actions.append(refButton('削除',()=>{const before=JSON.parse(JSON.stringify(data));data.reflections=reflectionEntries().filter(p=>p.id!==post.id);if(reflectionEditingId===post.id)reflectionEditingId=null;save();showUndo(before,'ふりかえりを削除しました')}));header.append(heading,actions);card.append(header);
+  const field=document.createElement('div');field.className='ref-field';const strong=document.createElement('strong');strong.textContent='ふりかえり欄';const body=document.createElement('p');body.textContent=reflectionText(post)||'—';field.append(strong,body);card.append(field);
+  const comments=document.createElement('div');comments.className='ref-comments';const ct=document.createElement('strong');ct.textContent=`💬 返信（${(post.comments||[]).length}）`;comments.append(ct);
+  (post.comments||[]).forEach(c=>{const item=document.createElement('div');item.className='ref-comment';const m=document.createElement('div');m.className='ref-comment-meta';m.textContent=`${c.author||'匿名'} ・ ${c.createdAt?new Date(c.createdAt).toLocaleString('ja-JP'):''}`;const body=document.createElement('div');body.style.whiteSpace='pre-wrap';body.textContent=c.text;const del=refButton('削除',()=>{const before=JSON.parse(JSON.stringify(data));const p=reflectionEntries().find(x=>x.id===post.id);if(p){p.comments=(p.comments||[]).filter(x=>x.id!==c.id);save();showUndo(before,'返信を削除しました')}});del.style.marginTop='7px';item.append(m,body,del);comments.append(item)});
+  const inputs=document.createElement('div');inputs.className='ref-comment-controls';const who=document.createElement('select');who.className='ref-comment-input';who.add(new Option('匿名',''));(data.members||[]).forEach(n=>who.add(new Option(n,n)));const text=document.createElement('input');text.className='ref-comment-input';text.placeholder='返信を書く…';text.maxLength=2000;const send=refButton('送信',()=>{const value=text.value.trim();if(!value)return;const p=reflectionEntries().find(x=>x.id===post.id);if(!p)return;p.comments??=[];p.comments.push({id:crypto.randomUUID(),author:who.value||'匿名',text:value,createdAt:new Date().toISOString()});save();showToast('返信を追加しました')},'btn primary');text.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});inputs.append(who,text,send);comments.append(inputs);card.append(comments);root.append(card)
+ });
+}
+document.getElementById('reflectionGroupFilter').onchange=e=>{reflectionGroupFilter=e.target.value;renderReflections()};
+document.getElementById('reflectionInstructorFilter').onchange=renderReflections;
+document.getElementById('reflectionTrainingFilter').onchange=renderReflections;
+document.getElementById('reflectionSort').onchange=renderReflections;
+document.getElementById('reflectionDateFilter').onchange=e=>{reflectionDateFilter=e.target.value;renderReflections()};
+document.getElementById('reflectionAllDates').onclick=()=>{reflectionDateFilter='';renderReflections()};
+document.getElementById('reflectionToday').onclick=()=>{reflectionDateFilter=iso(new Date());renderReflections()};
+document.getElementById('reflectionAddInstructor').onclick=()=>{const input=document.getElementById('reflectionNewInstructor');const name=input.value.trim();if(!name){showToast('教官名を入力してください');return}if(reflectionInstructorNames().includes(name)){showToast('その教官は登録済みです');return}data.instructors??=[];data.instructors.push(name);data.deletedInstructors=(data.deletedInstructors||[]).filter(n=>n!==name);input.value='';save();document.getElementById('reflectionPostInstructor').value=name;showToast('教官を登録しました')};
+document.getElementById('reflectionNewInstructor').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('reflectionAddInstructor').click()}});
+document.getElementById('reflectionCancel').onclick=refResetForm;
+document.getElementById('addTrainingName').onclick=registerTrainingName;document.getElementById('newTrainingName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();registerTrainingName()}});
+
+// 発表共有事項: separate shared board collection, independent of MTG topics.
+function sharingEntries(){if(!Array.isArray(data.sharedAnnouncements))data.sharedAnnouncements=[];return data.sharedAnnouncements}
+function renderSharing(){
+ const group=document.getElementById('sharingGroupFilter'),instructor=document.getElementById('sharingInstructorFilter'),training=document.getElementById('sharingTrainingFilter');if(!group)return;
+ const oldGroup=group.value||'__all__',oldInstructor=instructor.value||'__all__',oldTraining=training.value||'__all__';
+ group.replaceChildren(new Option('すべての班','__all__'));groups().forEach(g=>group.add(new Option(g.name,g.id)));group.value=[...group.options].some(o=>o.value===oldGroup)?oldGroup:'__all__';
+ instructor.replaceChildren(new Option('すべての教官','__all__'));
+ [...new Set([...reflectionInstructorNames(),...sharingEntries().map(x=>x.instructor).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ja')).forEach(n=>instructor.add(new Option(n,n)));
+ instructor.value=[...instructor.options].some(o=>o.value===oldInstructor)?oldInstructor:'__all__';
+ training.replaceChildren(new Option('すべての訓練内容','__all__'));
+ [...new Set([...trainingNames(),...sharingEntries().map(x=>x.training).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ja')).forEach(n=>training.add(new Option(n,n)));
+ training.value=[...training.options].some(o=>o.value===oldTraining)?oldTraining:'__all__';
+ const items=sharingEntries().filter(x=>(group.value==='__all__'||x.groupId===group.value)&&(instructor.value==='__all__'||x.instructor===instructor.value)&&(training.value==='__all__'||x.training===training.value)).sort((a,b)=>{const cmp=(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||'');return document.getElementById('sharingSort').value==='old'?-cmp:cmp});
+ const stats=document.getElementById('sharingAuthorStats');stats.replaceChildren();
+ const authorCounts=new Map();items.forEach(x=>{const name=String(x.author||'').trim();if(name)authorCounts.set(name,(authorCounts.get(name)||0)+1)});
+ const memberNames=[...new Set([...(Array.isArray(data.members)?data.members:[]),...authorCounts.keys()])];
+ memberNames.sort((a,b)=>(authorCounts.get(b)||0)-(authorCounts.get(a)||0)||a.localeCompare(b,'ja'));
+ const summary=document.createElement('p');summary.className='sub';summary.style.marginBottom='12px';summary.textContent=`共有 ${items.length}件 ／ 共有済み ${memberNames.filter(n=>authorCounts.has(n)).length}人 ／ 未共有 ${memberNames.filter(n=>!authorCounts.has(n)).length}人`;stats.append(summary);
+ if(!memberNames.length){stats.append(document.createTextNode('メンバーが登録されていません。'))}
+ memberNames.forEach(name=>{const count=authorCounts.get(name)||0;const pct=items.length?count/items.length*100:0;const line=document.createElement('div');line.style.cssText='display:grid;grid-template-columns:minmax(72px,110px) minmax(80px,1fr) minmax(100px,135px);gap:10px;align-items:center;margin:9px 0';const label=document.createElement('span');label.textContent=name;const track=document.createElement('div');track.style.cssText='height:12px;border-radius:99px;background:#e2e8f0;overflow:hidden';const bar=document.createElement('div');bar.style.cssText=`height:100%;width:${pct}%;background:${count?'#168b83':'#94a3b8'};border-radius:99px`;track.append(bar);const value=document.createElement('strong');value.style.cssText='font-size:13px;text-align:right';value.textContent=`${count}件 (${pct.toFixed(1)}%)`;if(!count)value.style.color='#b45309';line.append(label,track,value);stats.append(line)});
+ document.getElementById('sharingSummary').textContent=items.length+'件の発表共有事項';const root=document.getElementById('sharingPosts');root.replaceChildren();
+ if(!items.length){const empty=document.createElement('p');empty.className='sub';empty.textContent='共有事項はまだありません。ふりかえりの「この学びを回期全体に共有する（発表共有事項に追加）」を選んで保存すると表示されます。';root.append(empty)}
+ items.forEach(item=>{const card=document.createElement('article');card.className='ref-post';card.style.marginBottom='0';card.style.padding='16px';const heading=document.createElement('strong');heading.textContent=`${item.date||''} ・ ${groupName(item.groupId)} ・ ${item.training||'訓練内容未記入'}`;const meta=document.createElement('p');meta.className='sub';meta.textContent=`教官：${item.instructor||'—'} ・ 記入者：${item.author||'—'}`;const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.textContent=item.body||'';card.append(heading,meta,body);root.append(card)})
+}
+['sharingGroupFilter','sharingInstructorFilter','sharingTrainingFilter','sharingSort'].forEach(id=>document.getElementById(id).addEventListener('change',renderSharing));
+
+function submitReflectionDirect(e){
+ if(e)e.preventDefault();
+ try{
+  const value=id=>document.getElementById(id).value;
+  const groupId=value('reflectionPostGroup'),date=value('reflectionPostDate');
+  const instructor=value('reflectionPostInstructor').trim(),training=value('reflectionPostTraining').trim(),author=value('reflectionPostAuthor');
+  const body=value('reflectionBody').trim(),addSharing=document.getElementById('reflectionAddSharing').checked;
+  const missing=[['reflectionPostGroup','班'],['reflectionPostDate','日付'],['reflectionPostInstructor','教官'],['reflectionPostTraining','訓練内容'],['reflectionPostAuthor','記入者'],['reflectionBody','ふりかえり欄']].filter(([id])=>!value(id).trim());
+  if(missing.length){const el=document.getElementById(missing[0][0]);el.focus();alert('入力が必要です：'+missing.map(x=>x[1]).join('・'));return false}
+  let p=reflectionEditingId?reflectionEntries().find(x=>x.id===reflectionEditingId):null;
+  if(reflectionEditingId&&!p){alert('編集中のふりかえりが見つかりません。もう一度登録してください。');return false}
+  if(p)Object.assign(p,{groupId,date,instructor,training,author,body,updatedAt:new Date().toISOString()});
+  else{p={id:'reflection-'+crypto.randomUUID(),groupId,date,instructor,training,author,body,comments:[],createdAt:new Date().toISOString()};reflectionEntries().push(p)}
+  if(addSharing){const existing=sharingEntries().find(x=>x.reflectionSource===p.id);const item={reflectionSource:p.id,date:p.date,groupId:p.groupId,instructor:p.instructor,training:p.training,author:p.author,body:p.body,updatedAt:new Date().toISOString()};if(existing)Object.assign(existing,item);else sharingEntries().push({id:'sharing-'+crypto.randomUUID(),createdAt:new Date().toISOString(),...item})}else if(reflectionEditingId){data.sharedAnnouncements=sharingEntries().filter(x=>x.reflectionSource!==p.id)}
+  reflectionEditingId=null;
+  // 新規登録した内容がフィルターに隠れないよう一覧を全件表示に戻す。
+  reflectionGroupFilter='__all__';reflectionDateFilter='';
+  document.getElementById('reflectionInstructorFilter').value='__all__';
+  document.getElementById('reflectionForm').reset();
+  document.getElementById('reflectionPostDate').value=iso(new Date());
+  document.getElementById('reflectionFormTitle').textContent='＋ ふりかえりを記入';
+  document.getElementById('reflectionSubmit').textContent='ふりかえりを保存';
+  document.getElementById('reflectionCancel').hidden=true;
+  save();renderReflections();
+  document.getElementById('reflectionPosts').scrollIntoView({behavior:'smooth',block:'start'});
+  showToast('ふりかえりを保存しました');
+ }catch(err){console.error('ふりかえり保存エラー',err);alert('ふりかえりを保存できませんでした：'+(err.message||err))}
+ return false;
+}
+document.getElementById('reflectionForm').addEventListener('submit',e=>{e.preventDefault();submitReflectionDirect(e)});
+
+document.getElementById('reflectionPostDate').value=iso(new Date());
+
+function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+document.getElementById('prevWeek').onclick=()=>{selectedDate.setDate(selectedDate.getDate()-7);render()};document.getElementById('nextWeek').onclick=()=>{selectedDate.setDate(selectedDate.getDate()+7);render()};document.getElementById('todayBtn').onclick=()=>{selectedDate=new Date();render()};function addMember(){document.querySelector('.manage').open=true;document.getElementById('newMemberName').focus()}document.getElementById('addMember').onclick=()=>{let input=document.getElementById('newMemberName'),name=input.value.trim();if(!name)return;if(data.members.includes(name)){showToast('同じ名前のメンバーがいます');return}data.members.push(name);input.value='';save();showToast(`${name}を追加しました`)};if(ensureRequestedGroups() | ensureMixGroup() | ensureRequestedInstructors() | ensureRequestedMembersAndTraining())localStorage.setItem(STORE,JSON.stringify(data));render();initCloud();
+</script><script>
+document.addEventListener("DOMContentLoaded", function(){
+// Reflection date inputs: explicit calendar popup, independent of browser-native date UI.
+(function(){
+ let popup=null,active=null,month=new Date();
+ const pad=n=>String(n).padStart(2,'0');
+ const format=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ function close(){if(popup){popup.remove();popup=null}active=null}
+ function paint(){if(!popup||!active)return;popup.replaceChildren();
+  const head=document.createElement('div');head.className='ref-calendar-head';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前月');prev.onclick=()=>{month.setMonth(month.getMonth()-1);paint()};
+  const title=document.createElement('strong');title.textContent=`${month.getFullYear()}年 ${month.getMonth()+1}月`;
+  const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','翌月');next.onclick=()=>{month.setMonth(month.getMonth()+1);paint()};head.append(prev,title,next);popup.append(head);
+  const grid=document.createElement('div');grid.className='ref-calendar-grid';
+  ['日','月','火','水','木','金','土'].forEach(w=>{const el=document.createElement('span');el.textContent=w;grid.append(el)});
+  const year=month.getFullYear(),m=month.getMonth(),start=new Date(year,m,1).getDay(),days=new Date(year,m+1,0).getDate();
+  for(let i=0;i<start;i++)grid.append(document.createElement('span'));
+  for(let day=1;day<=days;day++){const value=`${year}-${pad(m+1)}-${pad(day)}`;const b=document.createElement('button');b.type='button';b.textContent=day;if(value===active.value)b.classList.add('selected');if(value===format(new Date()))b.classList.add('today');b.onclick=()=>{const input=active;input.value=value;close();input.dispatchEvent(new Event('change',{bubbles:true}))};grid.append(b)}popup.append(grid);
+  const foot=document.createElement('div');foot.className='ref-calendar-foot';const today=document.createElement('button');today.type='button';today.textContent='今日';today.onclick=()=>{const input=active;input.value=format(new Date());close();input.dispatchEvent(new Event('change',{bubbles:true}))};foot.append(today);
+  if(active.id==='reflectionDateFilter'){const clear=document.createElement('button');clear.type='button';clear.textContent='全日付';clear.onclick=()=>{const input=active;input.value='';close();input.dispatchEvent(new Event('change',{bubbles:true}))};foot.append(clear)}popup.append(foot);
+ }
+ function open(input){if(active===input){close();return}close();active=input;const d=/^\d{4}-\d{2}-\d{2}$/.test(input.value)?new Date(input.value+'T12:00:00'):new Date();month=new Date(d.getFullYear(),d.getMonth(),1);popup=document.createElement('div');popup.className='ref-calendar-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-label','日付をカレンダーから選択');document.body.append(popup);paint();const r=input.getBoundingClientRect();const h=popup.getBoundingClientRect().height;popup.style.left=Math.max(10,Math.min(r.left,innerWidth-312))+'px';popup.style.top=(r.bottom+h+8<innerHeight?r.bottom+5:Math.max(10,r.top-h-5))+'px'}
+ ['reflectionDateFilter','reflectionPostDate'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('ref-calendar-input');el.title='クリックしてカレンダーから日付を選択';el.setAttribute('aria-label','カレンダーから日付を選択');el.addEventListener('click',()=>open(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el)}})});
+ // Dynamically rendered deadline date inputs share the same proven calendar popup.
+ document.addEventListener('click',e=>{const el=e.target.closest('input.deadline-calendar');if(el){e.preventDefault();open(el)}});
+ document.addEventListener('keydown',e=>{const el=e.target.closest('input.deadline-calendar');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(el)}});
+ document.addEventListener('pointerdown',e=>{if(popup&&!popup.contains(e.target)&&e.target!==active)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('resize',close);
+})();
+
+});
+</script><script>function obifreRoute(){const v=location.hash.slice(1).replace(/View$/, "");if(v==="settings"){setView("reflection");const el=document.getElementById("peopleGroupSettings");el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:"start"}));return;}setView(["daily","deadline","reflection","sharing","mtg","calendar","chart","about"].includes(v)?v:"daily");requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:"instant"}))}window.addEventListener("load",obifreRoute);window.addEventListener("hashchange",obifreRoute);</script><style>body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}.obifre-tabs{position:fixed;bottom:0;left:0;right:0;z-index:10000;display:flex;justify-content:center;background:#fff;border-top:1px solid #d9e1eb;padding-bottom:env(safe-area-inset-bottom);font:700 12px system-ui,sans-serif}.obifre-tabs a{flex:1;max-width:180px;min-width:0;text-align:center;padding:9px 2px 11px;border-top:3px solid transparent;color:#12366d;text-decoration:none;line-height:1.4}.obifre-tabs a span{display:block;font-size:22px;line-height:1.3}.obifre-tabs a.active{border-top-color:#d9a400}.obifre-tabs a:focus-visible{outline:2px solid #12366d;outline-offset:-3px}</style><div class="obifre-tabs" role="navigation" aria-label="OBIFRE"><a href="index.html" data-obitab="TODAY"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H5V10m4 10v-7h6v7"/></svg></span>TODAY</a><a href="tasks.html" data-obitab="TASKS" class="active" aria-current="page"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg></span>TASKS</a><a href="flight.html" data-obitab="FLIGHT"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m22 12-9-3V3l-2-1-2 1v6l-7 3v2l7-1v5l-3 2v1l5-1 5 1v-1l-3-2v-5l9 1z"/></svg></span>FLIGHT</a><a href="oral.html" data-obitab="ORAL"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg></span>ORAL</a><a href="tasks.html#reflection" data-obitab="TEAM"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6v2"/></svg></span>TEAM</a><a href="tasks.html#sharing" data-obitab="SHARE"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 8h10M7 12h7"/></svg></span>SHARE / MTG</a></div><style>.view-tabs button[hidden]{display:none!important}</style><style>
+.summary-combined{display:none!important}body[data-view="daily"] .summary-combined{display:block!important}#deadlineOverviewList{display:none!important}
+body[data-view="reflection"] .view-tabs,body[data-view="sharing"] .groupbar,body[data-view="mtg"] .groupbar{display:none!important}
+.daily-overview{padding:12px 18px!important;gap:12px!important}.daily-overview .big{font-size:24px!important}.daily-overview #progressDonut{width:76px!important;height:76px!important;min-width:76px!important}.groupbar{padding:8px 12px!important;margin-bottom:10px!important}.view-tabs{margin:10px 0!important;gap:6px!important}.view-tabs button{padding:9px 12px!important;border-radius:6px!important}.obifre-people{margin-top:8px;border-top:1px solid #d4dce5;padding-top:8px}.obifre-people summary{cursor:pointer;color:#15386b;font-weight:600;font-size:14px}.obifre-people .deadline-person-heading{display:none}.manage-flight{margin:8px 0!important}
+@media(max-width:1100px){.groupbar{flex-wrap:nowrap!important}.group-filter-buttons{min-width:0;overflow-x:auto;flex-wrap:nowrap!important}.groupbar #groupCount{white-space:nowrap;font-size:11px}.obifre-tabs a{font-size:11px}}
+</style></body></html>
+<style>:root{--bg:#fff;--ink:#09275b;--muted:#52677e;--line:#d5deea;--blue:#1c5796;--blue-dark:#09275b;--blue-light:#edf3fa;--shadow:none}body{background:#fff}.panel,.member-card{border-radius:6px;box-shadow:none}.summary .panel:first-child{background:#fff}.btn{border-radius:5px;box-shadow:none}.btn.primary{background:#e8b82d;border-color:#d69b18;color:#09275b}.progress span{background:#1c5796}.brand:before{background:#09275b;box-shadow:none}</style><style>#members.matrix-wrap{display:block!important;overflow:auto;max-height:60vh;border:1px solid #d5deea;border-radius:8px}.task-matrix{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;background:white}.task-matrix th,.task-matrix td{padding:8px;border-bottom:1px solid #dce4ee;border-right:1px solid #e7edf4;text-align:center;min-width:94px;vertical-align:middle}.task-matrix th{position:sticky;top:0;background:#edf3fa;z-index:2;max-width:135px}.task-matrix th:first-child,.task-matrix td:first-child{position:sticky;left:0;background:white;z-index:1;min-width:130px}.task-matrix th:first-child{z-index:3;background:#edf3fa}.task-matrix .member-head{padding:0;display:grid;gap:4px}.task-matrix .avatar{display:none}.task-matrix input[type=checkbox]{width:23px;height:23px;accent-color:#15386b;cursor:pointer}.task-matrix details{font-size:11px;color:#52677e}.task-matrix details[open]{min-width:180px}.task-matrix summary{cursor:pointer;padding:4px}.task-matrix .task-actions{display:flex;flex-wrap:wrap;gap:3px}.task-matrix .add-row{min-width:150px;padding:0}.task-matrix .matrix-done{background:#eaf2fa}</style><style>
+body:not([data-view="reflection"]) #peopleGroupSettings{display:none!important}body:is([data-view="sharing"],[data-view="mtg"]) #todayBtn,body:is([data-view="sharing"],[data-view="mtg"]) .footer{display:none!important}body:is([data-view="sharing"],[data-view="mtg"]) .view-tabs{display:flex;gap:8px!important;background:#edf2f8;padding:5px;border-radius:12px}body:is([data-view="sharing"],[data-view="mtg"]) .view-tabs button:not([hidden]){flex:1;font-size:16px;min-height:44px;border:0;border-radius:8px!important}body:is([data-view="sharing"],[data-view="mtg"]) .view-tabs button.active{background:#15386b;color:white}#sharingView,#mtgView{padding:18px!important;border-radius:12px!important}#sharingView .ref-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}#sharingView .ref-toolbar label{font-size:14px;font-weight:700;min-width:0}#sharingView select{width:100%;min-height:44px;font-size:15px}#sharingPosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#sharingPosts .ref-post{border-radius:10px;border-left:4px solid #315d91;background:#f7f9fc;min-width:0;overflow-wrap:anywhere}#sharingPosts .ref-post strong{display:block;font-size:17px;line-height:1.5}#sharingPosts .ref-post .sub{font-size:14px;color:#405873;margin:8px 0}#sharingPosts .ref-post p:last-child{font-size:16px;line-height:1.65;margin:10px 0 0}#sharingAuthorStatsPanel{padding:12px!important;margin-bottom:12px!important}#mtgForm{margin:12px 0 16px!important}#mtgText{min-height:80px} @media(max-width:700px){#sharingView .ref-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#sharingPosts{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="layout.css">
+
+<style>
+#reflectionView .feature-heading{background:#15366e;color:white;padding:22px;border-radius:12px;border-left:7px solid #eab308;margin-bottom:18px}#reflectionView .feature-heading h2{font-size:25px;color:white;margin:0 0 8px}#reflectionView .feature-heading .sub{color:#fff;font-size:16px;line-height:1.6}#reflectionForm{background:#fff!important;border:2px solid #c6d4e7!important;padding:20px!important}#reflectionFormTitle{font-size:20px!important}#reflectionForm label{font-size:15px!important;font-weight:750}#reflectionForm textarea{font-size:16px!important;min-height:120px}#reflectionForm label:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;background:#fff3c4;padding:16px;border-radius:8px;border:1px solid #e8b92b}#reflectionForm button[type=submit]{font-size:17px!important;min-height:48px!important}
+#members.compact-roster .member-card{display:block!important;padding:16px!important;margin-bottom:14px!important}#members .member-head{display:flex!important;justify-content:space-between!important;width:100%!important;border-bottom:2px solid #dce5f0;padding-bottom:10px;margin-bottom:12px}#members .member-head .person{font-size:19px!important;font-weight:800}#members .roster-groups{display:grid;gap:12px;width:100%}#members .roster-group h3{font-size:15px;margin:0 0 7px;color:#17366e;border-left:4px solid #eab308;padding-left:8px}#members .roster-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:6px!important}#members .roster-item{min-height:48px!important;align-items:center!important;background:white!important;padding:8px!important;border:1px solid #d4deeb!important}#members .roster-item.checked{background:#e8f3e9!important}#members .roster-item input{width:22px!important;height:22px!important;flex:none}#members .roster-detail{font-size:12px!important;display:flex;align-items:center;gap:8px;white-space:normal!important}#members .roster-detail span{font-size:15px!important;line-height:1.4!important;font-weight:700;color:#142e57;overflow-wrap:anywhere}#members .member-card>details{margin-top:10px}
+</style>
+<style id="roster-v032">
+#members .roster-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;gap:8px!important}
+#members .roster-item{align-items:center!important;min-height:56px!important;padding:10px!important;gap:10px!important}
+#members .roster-detail{display:grid!important;grid-template-columns:3em minmax(0,1fr);align-items:center;gap:8px!important;min-width:0}
+#members .roster-number{white-space:nowrap!important;font-size:12px;font-weight:700;color:#526176}
+#members .roster-detail span{margin:0!important;overflow-wrap:break-word!important;word-break:normal!important;text-align:left;line-height:1.5!important}
+@media(max-width:760px){#members .roster-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important}}
+</style>

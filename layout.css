@@ -1,0 +1,22 @@
+/* OBIFRE shared responsive shell */
+:root{--obifre-width:1440px;--obifre-gutter:24px;--obifre-nav:72px;--obifre-radius:12px}
+*{box-sizing:border-box}
+body{margin:0;min-width:0;padding-bottom:calc(var(--obifre-nav) + env(safe-area-inset-bottom,0px))!important}
+body > main,body > main.wrap,body[data-page] > main{width:100%!important;max-width:var(--obifre-width)!important;margin:0 auto!important;padding:20px var(--obifre-gutter) 24px!important;min-width:0}
+header.obifre-common{width:100%!important;max-width:var(--obifre-width)!important;margin:0 auto!important;min-height:68px!important;padding:10px var(--obifre-gutter)!important;gap:12px!important}
+main.wrap > header.obifre-common{width:calc(100% + 2 * var(--obifre-gutter))!important;max-width:none!important;margin: -20px calc(-1 * var(--obifre-gutter)) 20px!important}
+.obifre-tabs{min-height:var(--obifre-nav);padding-inline:var(--obifre-gutter)!important;align-items:stretch;z-index:10000}
+.obifre-tabs a{max-width:240px!important;min-height:64px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px!important;letter-spacing:0!important;white-space:normal}
+.obifre-tabs a span{height:25px!important;margin-bottom:3px!important}
+main > section,main > div,main > aside{min-width:0}
+.panel,.today-check,.activity,.feature-section{border-radius:var(--obifre-radius)}
+@media (min-width:768px) and (pointer:coarse){button:not(.leaflet-control button),select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px} input[type=checkbox]{min-width:20px;min-height:20px}}
+@media(max-width:1100px){:root{--obifre-gutter:18px}}
+@media(max-width:600px){:root{--obifre-gutter:12px;--obifre-nav:68px}.obifre-tabs{padding-inline:0!important}.obifre-tabs a{font-size:10px!important}.obifre-common .obifre-lockup{gap:6px!important}}
+
+/* Identical brand geometry on every screen */
+header.obifre-common .obifre-lockup{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:0!important;min-width:0!important;flex-shrink:0!important}
+header.obifre-common img.obifre-logo{display:block!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;max-height:36px!important;object-fit:contain!important;margin:0!important;padding:0!important;flex:0 0 36px!important}
+header.obifre-common .obifre-wordmark{display:block!important;margin:0!important;padding:0!important;font:850 25px/1.2 system-ui,sans-serif!important;letter-spacing:-1px!important;white-space:nowrap!important}
+header.obifre-common .obifre-section{display:block!important;margin:0!important;padding:0 0 0 12px!important;border-left:1px solid #d5deea!important;font:750 14px/1.5 system-ui,sans-serif!important;letter-spacing:.06em!important;white-space:nowrap!important}
+@media(max-width:600px){header.obifre-common .obifre-lockup{gap:6px!important}header.obifre-common img.obifre-logo{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;max-height:30px!important;flex-basis:30px!important}header.obifre-common .obifre-wordmark{font-size:21px!important}header.obifre-common .obifre-section{font-size:12px!important;padding-left:8px!important}}

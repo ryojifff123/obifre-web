@@ -32,11 +32,21 @@ function syncConfirmedNavlogs() {
   if (!secret || secret.length < 32) throw new Error('OBIFRE_NAVLOG_SYNC_SECRET が未設定です。');
   const catalog = getCatalog();
   const allPoints = [...catalog.airports, ...catalog.points];
-  const folder = DriveApp.getFolderById(OBIFRE_NAVLOG_SYNC.FOLDER_ID);
-  const files = folder.getFilesByType(MimeType.GOOGLE_SHEETS);
+  // makeCopy(name) keeps copies beside the source template. Also scan the
+  // explicit shared folder used by the existing testSharedNavlogs() helper.
+  const folderIds = new Set([OBIFRE_NAVLOG_SYNC.FOLDER_ID]);
+  const parents = DriveApp.getFileById(CONFIG.SPREADSHEET_ID).getParents();
+  while (parents.hasNext()) folderIds.add(parents.next().getId());
+  const filesById = new Map();
+  for (const folderId of folderIds) {
+    const files = DriveApp.getFolderById(folderId).getFilesByType(MimeType.GOOGLE_SHEETS);
+    while (files.hasNext()) {
+      const file = files.next();
+      filesById.set(file.getId(), file);
+    }
+  }
   const plans = [];
-  while (files.hasNext()) {
-    const file = files.next();
+  for (const file of filesById.values()) {
     const ss = SpreadsheetApp.openById(file.getId());
     const nav = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.SHEET_NAME);
     const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);

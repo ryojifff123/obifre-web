@@ -113,14 +113,14 @@ function readConfirmedNavlogLegs_(nav, allPoints) {
     const details = data.slice(row, row + 2).map(d => ({
       point: d[4],
       marker: d[5],
-      altitudeRaw: d[6],
+      altitudeRaw: normalizeNavlogNumber_(d[6]),
       ete: parseNavlogEte_(d[19])
     }));
     legs.push({
       phase: v[0],
       from: locate(v[3]),
       to: locate(v[4]),
-      altitudeRaw: v[6],
+      altitudeRaw: normalizeNavlogNumber_(v[6]),
       ete: Number(ete[0]),
       cumulativeEte: Number(ete[1]),
       details: details
@@ -129,8 +129,13 @@ function readConfirmedNavlogLegs_(nav, allPoints) {
   return legs;
 }
 
+function normalizeNavlogNumber_(value) {
+  const s = String(value || '').replace(/,/g, '').replace(/\s*(?:ft|NM|min)$/i, '').trim();
+  return s && Number.isFinite(Number(s)) ? String(Number(s)) : '';
+}
+
 function parseNavlogEte_(value) {
-  const first = String(value || '').split('/')[0].trim();
+  const first = String(value || '').split('/')[0].replace(/,/g, '').trim();
   return first && Number.isFinite(Number(first)) ? Number(first) : null;
 }
 

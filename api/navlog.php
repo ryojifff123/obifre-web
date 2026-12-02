@@ -108,17 +108,22 @@ try {
             $p['total_ete'], $legs, $warnings, $p['source_updated_at']]);
         $count++;
     }
-    // Mark copies that disappeared from both monitored Drive folders as deleted.
-    // Keep their rows for audit; the FLIGHT feed only shows status='確定'.
-    if (count($activeSourceIds)) {
+    // Reconcile deletions only when the Drive scan is complete and returned
+    // at least one active source. An empty or warning-bearing scan must never
+    // mark every existing plan as deleted.
+    $deleted = 0;
+    if (count($activeSourceIds) > 0 && count($syncWarnings) === 0) {
         $placeholders = implode(',', array_fill(0, count($activeSourceIds), '?'));
         $deleteQuery = $db->prepare("UPDATE navlog_plans SET status='削除', synced_at=UTC_TIMESTAMP(6) WHERE source_id NOT IN ($placeholders) AND status <> '削除'");
         $deleteQuery->execute($activeSourceIds);
+        $deleted = $deleteQuery->rowCount();
     } else {
-        $deleteQuery = $db->prepare("UPDATE navlog_plans SET status='削除', synced_at=UTC_TIMESTAMP(6) WHERE status <> '削除'");
-        $deleteQuery->execute();
+        if (count($activeSourceIds) === 0) {
+            $syncWarnings[] = '有効な同期対象が0件のため、既存データの削除判定をスキップしました';
+        } elseif (count($syncWarnings) > 0) {
+            $syncWarnings[] = 'Driveスキャンに警告があるため、既存データの削除判定をスキップしました';
+        }
     }
-    $deleted = $deleteQuery->rowCount();
     $message = $count.'件を同期しました / 削除扱い '.$deleted.'件';
     if (count($syncWarnings)) $message .= ' / スキップ・警告 '.count($syncWarnings).'件: '.implode(' | ', $syncWarnings);
     $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")

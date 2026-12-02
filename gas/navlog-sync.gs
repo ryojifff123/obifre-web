@@ -1,7 +1,7 @@
 /**
  * OBIFRE → ConoHa NAV LOG同期
  *
- * 既存のNAV LOG生成GASプロジェクトに追加するファイル。
+ * 既存のNAV LOG生成GASプロジェクトに追加する。
  * Script Properties:
  *   OBIFRE_NAVLOG_SYNC_SECRET = ConoHaの非公開設定と同じランダムな32文字以上の秘密鍵
  *
@@ -27,6 +27,8 @@ function installNavlogSyncTrigger() {
 function syncConfirmedNavlogs() {
   const secret = PropertiesService.getScriptProperties().getProperty('OBIFRE_NAVLOG_SYNC_SECRET');
   if (!secret || secret.length < 32) throw new Error('OBIFRE_NAVLOG_SYNC_SECRET が未設定です。');
+  const catalog = getCatalog();
+  const allPoints = [...catalog.airports, ...catalog.points];
   const folder = DriveApp.getFolderById(OBIFRE_NAVLOG_SYNC.FOLDER_ID);
   const files = folder.getFilesByType(MimeType.GOOGLE_SHEETS);
   const plans = [];
@@ -37,9 +39,8 @@ function syncConfirmedNavlogs() {
     const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);
     if (!nav || !info) continue;
     const meta = info.getRange('B2:B8').getDisplayValues().flat();
-    const status = String(meta[5] || '').trim();
-    if (status !== '確定') continue;
-    const legs = readConfirmedNavlogLegs_(nav);
+    if (String(meta[5] || '').trim() !== '確定') continue;
+    const legs = readConfirmedNavlogLegs_(nav, allPoints);
     if (!legs.length) continue;
     const date = normalizeNavlogDate_(meta[0]);
     const start = normalizeNavlogTime_(meta[4]);
@@ -50,6 +51,7 @@ function syncConfirmedNavlogs() {
     }
     plans.push({
       source_id: file.getId(),
+      source_name: file.getName(),
       training_date: date,
       team: String(meta[1] || ''),
       author: String(meta[2]),
@@ -57,7 +59,10 @@ function syncConfirmedNavlogs() {
       start_time: start,
       end_time: end,
       status: '確定',
-      legs: legs
+      total_ete: legs[legs.length - 1].cumulativeEte,
+      legs: legs,
+      warnings: catalog.warnings || [],
+      source_updated_at: Utilities.formatDate(file.getLastUpdated(), 'UTC', 'yyyy-MM-dd HH:mm:ss')
     });
   }
   const payload = JSON.stringify({plans: plans});
@@ -78,9 +83,20 @@ function syncConfirmedNavlogs() {
   return result;
 }
 
-function readConfirmedNavlogLegs_(nav) {
+function readConfirmedNavlogLegs_(nav, allPoints) {
   const rows = [6, 10, 14, 18, 22, 26];
   const data = nav.getRange('A1:AB29').getDisplayValues();
+  const locate = name => {
+    const key = normalizeNavlogName_(name);
+    const matches = allPoints.filter(p =>
+      normalizeNavlogName_(p.name) === key || (p.code && normalizeNavlogName_(p.code) === key)
+    );
+    if (!matches.length) throw new Error('地点座標が見つかりません: ' + name);
+    if (matches.some(p => p.lat !== matches[0].lat || p.lon !== matches[0].lon)) {
+      throw new Error('地点座標が一意ではありません: ' + name);
+    }
+    return {name: matches[0].name, lat: matches[0].lat, lon: matches[0].lon};
+  };
   const legs = [];
   for (const row of rows) {
     const v = data[row - 1];
@@ -89,15 +105,32 @@ function readConfirmedNavlogLegs_(nav) {
     if (ete.length !== 2 || ete.some(x => !x || !Number.isFinite(Number(x)))) {
       throw new Error('ETE取得エラー: ' + row + '行目 / ' + nav.getParent().getName());
     }
+    const details = data.slice(row, row + 2).map(d => ({
+      point: d[4],
+      marker: d[5],
+      altitudeRaw: d[6],
+      ete: parseNavlogEte_(d[19])
+    }));
     legs.push({
-      phase: v[0], from: v[3], to: v[4], altitude: v[6],
-      distance: v[17], ete: Number(ete[0]), cumulativeEte: Number(ete[1]),
-      details: data.slice(row, row + 2).map(d => ({
-        point: d[4], marker: d[5], altitude: d[6], distance: d[17], ete: d[19]
-      }))
+      phase: v[0],
+      from: locate(v[3]),
+      to: locate(v[4]),
+      altitudeRaw: v[6],
+      ete: Number(ete[0]),
+      cumulativeEte: Number(ete[1]),
+      details: details
     });
   }
   return legs;
+}
+
+function parseNavlogEte_(value) {
+  const first = String(value || '').split('/')[0].trim();
+  return first && Number.isFinite(Number(first)) ? Number(first) : null;
+}
+
+function normalizeNavlogName_(value) {
+  return String(value || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 }
 
 function normalizeNavlogDate_(value) {

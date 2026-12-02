@@ -81,7 +81,7 @@ function syncNavlogsToConoha() {
           total_ete: p.totalEte === '' ? null : p.totalEte,
           legs: p.legs,
           warnings: Array.isArray(p.warnings) ? p.warnings : [],
-          source_updated_at: file.getLastUpdated().toISOString()
+          source_updated_at: Utilities.formatDate(file.getLastUpdated(), 'UTC', 'yyyy-MM-dd HH:mm:ss')
         });
       } catch (err) {
         warnings.push(file.getName() + ': ' + String(err && err.message || err));

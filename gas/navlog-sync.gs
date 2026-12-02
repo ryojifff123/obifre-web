@@ -68,14 +68,21 @@ function syncConfirmedNavlogs() {
     } catch (error) {
       fileWarnings.push(file.getName() + ': ' + String(error.message || error));
       console.warn('NAV LOGをスキップ: ' + file.getName() + ' / ' + String(error.message || error));
+      plans.push({source_id: file.getId(), status: '作成中'});
       continue;
     }
-    if (!legs.length) continue;
+    if (!legs.length) {
+      fileWarnings.push(file.getName() + ': NAV LOGの区間がありません');
+      plans.push({source_id: file.getId(), status: '作成中'});
+      continue;
+    }
     const date = normalizeNavlogDate_(meta[0]);
     const start = normalizeNavlogTime_(meta[4]);
     const end = normalizeNavlogTime_(meta[6]);
     if (!date || !start || !end || end <= start || !meta[3] || !meta[2]) {
       console.warn('必須情報不足のためスキップ: ' + file.getName());
+      fileWarnings.push(file.getName() + ': 訓練日・班・記入者・機体・開始/終了時刻を確認してください');
+      plans.push({source_id: file.getId(), status: '作成中'});
       continue;
     }
     plans.push({

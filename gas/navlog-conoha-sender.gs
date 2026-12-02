@@ -85,6 +85,7 @@ function syncNavlogsToConoha() {
         });
       } catch (err) {
         warnings.push(file.getName() + ': ' + String(err && err.message || err));
+        plans.push({source_id: file.getId(), status: '作成中'});
       }
     }
 

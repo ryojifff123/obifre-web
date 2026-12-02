@@ -32,7 +32,7 @@ OBIFRE は `https://obifre.and-otterslab.com/`、Team Tasks Checklists のWeb・
 
 ## NAVLOG
 
-FLIGHT PLANNING ASSISTANTのGoogle Apps ScriptがGoogle DriveのNAV LOG生成コピーを走査し、「訓練計画情報」シートの状態が「確定」のものを5分ごとに同期します。状態が「取消」または「作成中」に戻された場合もその状態を反映し、FLIGHTの確定済み一覧から外します。送信先は署名付き `POST /api/navlog.php` です。APIは `navlog_plans` の既存スキーマ（source_name / total_ete / legs / warnings / source_updated_atを含む）に合わせて登録・更新し、`navlog_sync_state` を更新します。重複を避けるためGoogleスプレッドシートのファイルIDをsource_idとして使います。
+FLIGHT PLANNING ASSISTANTのGoogle Apps ScriptがGoogle DriveのNAV LOG生成コピーを走査し、「訓練計画情報」シートの状態が「確定」のものを5分ごとに同期します。状態が「取消」または「作成中」に戻された場合もその状態を反映し、FLIGHTの確定済み一覧から外します。監視対象のDriveフォルダからコピーが削除・移動された場合は、DBの履歴を残したまま「削除」扱いにします。送信先は署名付き `POST /api/navlog.php` です。APIは `navlog_plans` の既存スキーマ（source_name / total_ete / legs / warnings / source_updated_atを含む）に合わせて登録・更新し、`navlog_sync_state` を更新します。重複を避けるためGoogleスプレッドシートのファイルIDをsource_idとして使います。
 
 GAS側は `gas/Code.gs` で既存のNAV LOG生成コードを更新し、`gas/navlog-sync.gs` を同じApps Scriptプロジェクトへ追加します。新しいNAV LOGコピーには `訓練計画情報` シートが自動作成されます。既存の古いコピーには同シートがないため、必要なものだけ情報シートを追加するか、新しいコードで再生成します。ConoHaの非公開設定とApps ScriptのScript Propertiesに同一の32文字以上の秘密鍵を設定します。ConoHa側の `writes_enabled` を有効化した後、GASで `installNavlogSyncTrigger()` を一度実行して権限を許可します。各コピーの訓練日・班・記入者・機体・開始/終了時刻を入力して状態を「確定」にします。
 

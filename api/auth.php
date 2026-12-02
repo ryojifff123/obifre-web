@@ -60,7 +60,7 @@ try {
         !is_string($code) || $code === '' || strlen($code) > 72) {
         obifre_json(['error'=>'入力を確認してください'], 400);
     }
-    if (obifre_native_request() && $role !== 'board') obifre_json(['error'=>'アクセス権限がありません'], 403);
+    if (obifre_native_request() && !in_array($role, ['board','flight'], true)) obifre_json(['error'=>'アクセス権限がありません'], 403);
     check_code($role, $code);
     $roles = $_SESSION['roles'] ?? [];
     $roles[$role] = true;

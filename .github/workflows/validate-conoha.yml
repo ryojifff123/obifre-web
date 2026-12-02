@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --check obifre/gas/navlog-sync.gs
+          node --check < obifre/gas/navlog-sync.gs
           node --check obifre/obifre-api.js
           node --check obifre/board-sync.js
       - name: Shell syntax check

@@ -30,6 +30,13 @@ try {
     $valid = [];
     foreach ($body['plans'] as $plan) {
         if (!is_array($plan)) obifre_json(['error'=>'NAV LOGレコードが不正です'], 400);
+        $sourceId = $plan['source_id'] ?? '';
+        $status = $plan['status'] ?? '';
+        if (is_string($sourceId) && strlen($sourceId) >= 10 && strlen($sourceId) <= 255 &&
+            in_array($status, ['取消', '作成中'], true)) {
+            $valid[] = ['source_id'=>$sourceId, 'status'=>$status, 'status_only'=>true];
+            continue;
+        }
         $p = [
             'source_id'=>$plan['source_id'] ?? '',
             'source_name'=>$plan['source_name'] ?? '',
@@ -76,6 +83,12 @@ try {
         WHERE source_id=?');
     $count = 0;
     foreach ($valid as $p) {
+        if (!empty($p['status_only'])) {
+            $db->prepare('UPDATE navlog_plans SET status=?, synced_at=UTC_TIMESTAMP(6) WHERE source_id=?')
+               ->execute([$p['status'], $p['source_id']]);
+            $count++;
+            continue;
+        }
         $legs = json_encode($p['legs'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $warnings = json_encode($p['warnings'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $find->execute([$p['source_id']]);

@@ -25,6 +25,9 @@ function installNavlogSyncTrigger() {
 }
 
 function syncConfirmedNavlogs() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
   const secret = PropertiesService.getScriptProperties().getProperty('OBIFRE_NAVLOG_SYNC_SECRET');
   if (!secret || secret.length < 32) throw new Error('OBIFRE_NAVLOG_SYNC_SECRET が未設定です。');
   const catalog = getCatalog();
@@ -81,8 +84,10 @@ function syncConfirmedNavlogs() {
   const result = JSON.parse(response.getContentText());
   console.log('NAV LOG同期完了: ' + result.received + '件');
   return result;
+  } finally {
+    lock.releaseLock();
+  }
 }
-
 function readConfirmedNavlogLegs_(nav, allPoints) {
   const rows = [6, 10, 14, 18, 22, 26];
   const data = nav.getRange('A1:AB29').getDisplayValues();

@@ -11,7 +11,7 @@
 * 既存数式を保護し、地点候補の読み取りとルートUIを提供します。
 */
 const CONFIG = {
-  SPREADSHEET_ID: '1PfMnLyt0h2qOkyPf-qJa4GZ7-UnSN7l7O8C8Q_GTvAo',
+  SPREADSHEET_ID: PropertiesService.getScriptProperties().getProperty('OBIFRE_SPREADSHEET_ID') || 'SET_OBIFRE_SPREADSHEET_ID',
   AIRPORT_SHEETS: ['空港情報'],
   POINT_SHEETS: ['CheckPoint情報', '地名情報', 'Vrep情報', 'VORDME'],
   // 列見出しが自動検出できない場合、シート別に0始まりの列番号を指定する。

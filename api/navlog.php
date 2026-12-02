@@ -1,11 +1,10 @@
 <?php
-declare(strict_types=1);
-require_once __DIR__.'/session.php';
+require_once __DIR__.'/bootstrap.php';
 
 // Signed Google Apps Script ingestion. No browser session or public write token.
 try {
     obifre_method('POST');
-    obifre_require_writes();
+    $stage = 'configuration';
     $cfg = obifre_config();
     $secret = $cfg['navlog_sync_secret'] ?? '';
     $signature = $_SERVER['HTTP_X_OBIFRE_SIGNATURE'] ?? '';
@@ -18,6 +17,8 @@ try {
     if (!hash_equals(hash_hmac('sha256', $raw, $secret), $signature)) {
         obifre_json(['error'=>'同期認証に失敗しました'], 401);
     }
+    obifre_require_writes();
+    $stage = 'payload';
     $body = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
     if (!is_array($body) || !is_array($body['plans'] ?? null) || count($body['plans']) > 500 ||
         !is_array($body['warnings'] ?? []) || !is_array($body['active_source_ids'] ?? null) ||
@@ -79,6 +80,7 @@ try {
         $valid[] = $p;
     }
 
+    $stage = 'database';
     $db = obifre_db();
     $db->beginTransaction();
     // source_id has a UNIQUE index; one atomic upsert prevents duplicate rows
@@ -108,22 +110,8 @@ try {
             $p['total_ete'], $legs, $warnings, $p['source_updated_at']]);
         $count++;
     }
-    // Reconcile deletions only when the Drive scan is complete and returned
-    // at least one active source. An empty or warning-bearing scan must never
-    // mark every existing plan as deleted.
+    // Partial folder scans must not remove unrelated plans.
     $deleted = 0;
-    if (count($activeSourceIds) > 0 && count($syncWarnings) === 0) {
-        $placeholders = implode(',', array_fill(0, count($activeSourceIds), '?'));
-        $deleteQuery = $db->prepare("UPDATE navlog_plans SET status='削除', synced_at=UTC_TIMESTAMP(6) WHERE source_id NOT IN ($placeholders) AND status <> '削除'");
-        $deleteQuery->execute($activeSourceIds);
-        $deleted = $deleteQuery->rowCount();
-    } else {
-        if (count($activeSourceIds) === 0) {
-            $syncWarnings[] = '有効な同期対象が0件のため、既存データの削除判定をスキップしました';
-        } elseif (count($syncWarnings) > 0) {
-            $syncWarnings[] = 'Driveスキャンに警告があるため、既存データの削除判定をスキップしました';
-        }
-    }
     $message = $count.'件を同期しました / 削除扱い '.$deleted.'件';
     if (count($syncWarnings)) $message .= ' / スキップ・警告 '.count($syncWarnings).'件: '.implode(' | ', $syncWarnings);
     $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")
@@ -138,6 +126,6 @@ try {
                ->execute(['同期失敗: '.get_class($error)]);
         } catch (Throwable $ignored) { /* Keep the original failure response. */ }
     }
-    error_log('OBIFRE NAV LOG sync failed: '.get_class($error));
+    error_log('OBIFRE NAV LOG sync failed at '.($stage ?? 'method').': '.get_class($error).' line '.$error->getLine());
     obifre_json(['error'=>'NAV LOG同期に失敗しました'], 503);
 }

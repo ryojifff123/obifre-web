@@ -81,15 +81,18 @@ try {
 
     $db = obifre_db();
     $db->beginTransaction();
-    $find = $db->prepare('SELECT source_id FROM navlog_plans WHERE source_id = ? LIMIT 1');
-    $insert = $db->prepare('INSERT INTO navlog_plans
+    // source_id has a UNIQUE index; one atomic upsert prevents duplicate rows
+    // even if a second sender retries while the scheduled GAS run is active.
+    $upsert = $db->prepare('INSERT INTO navlog_plans
         (source_id, source_name, training_date, team, author, aircraft, start_time, end_time,
          status, total_ete, legs, warnings, source_updated_at, synced_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))');
-    $update = $db->prepare('UPDATE navlog_plans SET
-        source_name=?, training_date=?, team=?, author=?, aircraft=?, start_time=?, end_time=?,
-        status=?, total_ete=?, legs=?, warnings=?, source_updated_at=?, synced_at=UTC_TIMESTAMP(6)
-        WHERE source_id=?');
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE
+         source_name=VALUES(source_name), training_date=VALUES(training_date),
+         team=VALUES(team), author=VALUES(author), aircraft=VALUES(aircraft),
+         start_time=VALUES(start_time), end_time=VALUES(end_time), status=VALUES(status),
+         total_ete=VALUES(total_ete), legs=VALUES(legs), warnings=VALUES(warnings),
+         source_updated_at=VALUES(source_updated_at), synced_at=UTC_TIMESTAMP(6)');
     $count = 0;
     foreach ($valid as $p) {
         if (!empty($p['status_only'])) {
@@ -100,16 +103,9 @@ try {
         }
         $legs = json_encode($p['legs'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $warnings = json_encode($p['warnings'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $find->execute([$p['source_id']]);
-        if ($find->fetchColumn()) {
-            $update->execute([$p['source_name'], $p['training_date'], $p['team'], $p['author'],
-                $p['aircraft'], $p['start_time'], $p['end_time'], $p['status'], $p['total_ete'],
-                $legs, $warnings, $p['source_updated_at'], $p['source_id']]);
-        } else {
-            $insert->execute([$p['source_id'], $p['source_name'], $p['training_date'], $p['team'],
-                $p['author'], $p['aircraft'], $p['start_time'], $p['end_time'], $p['status'],
-                $p['total_ete'], $legs, $warnings, $p['source_updated_at']]);
-        }
+        $upsert->execute([$p['source_id'], $p['source_name'], $p['training_date'], $p['team'],
+            $p['author'], $p['aircraft'], $p['start_time'], $p['end_time'], $p['status'],
+            $p['total_ete'], $legs, $warnings, $p['source_updated_at']]);
         $count++;
     }
     // Mark copies that disappeared from both monitored Drive folders as deleted.

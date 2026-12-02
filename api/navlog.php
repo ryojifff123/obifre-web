@@ -2,8 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/session.php';
 
-// GAS sends only confirmed NAV LOG copies. The HMAC secret stays in the
-// private OBIFRE config and Apps Script Script Properties; never commit it.
+// Signed Google Apps Script ingestion. No browser session or public write token.
 try {
     obifre_method('POST');
     obifre_require_writes();
@@ -16,53 +15,79 @@ try {
     }
     $raw = file_get_contents('php://input', false, null, 0, 4194305);
     if ($raw === false || strlen($raw) > 4194304) obifre_json(['error'=>'入力が大きすぎます'], 413);
-    $expected = hash_hmac('sha256', $raw, $secret);
-    if (!hash_equals($expected, $signature)) obifre_json(['error'=>'同期認証に失敗しました'], 401);
+    if (!hash_equals(hash_hmac('sha256', $raw, $secret), $signature)) {
+        obifre_json(['error'=>'同期認証に失敗しました'], 401);
+    }
     $body = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
     if (!is_array($body) || !is_array($body['plans'] ?? null) || count($body['plans']) > 500) {
         obifre_json(['error'=>'NAV LOGデータの形式が不正です'], 400);
     }
+
+    // Validate the complete batch before opening a transaction.
+    $valid = [];
+    foreach ($body['plans'] as $plan) {
+        if (!is_array($plan)) obifre_json(['error'=>'NAV LOGレコードが不正です'], 400);
+        $p = [
+            'source_id'=>$plan['source_id'] ?? '',
+            'source_name'=>$plan['source_name'] ?? '',
+            'training_date'=>$plan['training_date'] ?? '',
+            'team'=>$plan['team'] ?? '',
+            'author'=>$plan['author'] ?? '',
+            'aircraft'=>$plan['aircraft'] ?? '',
+            'start_time'=>$plan['start_time'] ?? '',
+            'end_time'=>$plan['end_time'] ?? '',
+            'status'=>$plan['status'] ?? '',
+            'total_ete'=>$plan['total_ete'] ?? null,
+            'legs'=>$plan['legs'] ?? null,
+            'warnings'=>$plan['warnings'] ?? [],
+            'source_updated_at'=>$plan['source_updated_at'] ?? null,
+        ];
+        if (!is_string($p['source_id']) || strlen($p['source_id']) < 10 || strlen($p['source_id']) > 255 ||
+            !is_string($p['source_name']) || $p['source_name'] === '' ||
+            !is_string($p['training_date']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $p['training_date']) ||
+            !is_string($p['aircraft']) || $p['aircraft'] === '' ||
+            !is_string($p['team']) || !is_string($p['author']) || $p['author'] === '' ||
+            !is_string($p['start_time']) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $p['start_time']) ||
+            !is_string($p['end_time']) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $p['end_time']) ||
+            $p['end_time'] <= $p['start_time'] || $p['status'] !== '確定' ||
+            !is_array($p['legs']) || count($p['legs']) < 1 || count($p['legs']) > 6 ||
+            !is_array($p['warnings'])) {
+            obifre_json(['error'=>'確定済みNAV LOGの必須項目を確認してください'], 400);
+        }
+        if ($p['total_ete'] !== null && !is_numeric($p['total_ete'])) {
+            obifre_json(['error'=>'総ETEの形式が不正です'], 400);
+        }
+        $valid[] = $p;
+    }
+
     $db = obifre_db();
     $db->beginTransaction();
     $find = $db->prepare('SELECT source_id FROM navlog_plans WHERE source_id = ? LIMIT 1');
     $insert = $db->prepare('INSERT INTO navlog_plans
-        (source_id, training_date, aircraft, team, author, start_time, end_time, legs, status, synced_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))');
+        (source_id, source_name, training_date, team, author, aircraft, start_time, end_time,
+         status, total_ete, legs, warnings, source_updated_at, synced_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))');
     $update = $db->prepare('UPDATE navlog_plans SET
-        training_date=?, aircraft=?, team=?, author=?, start_time=?, end_time=?, legs=?, status=?, synced_at=UTC_TIMESTAMP(6)
+        source_name=?, training_date=?, team=?, author=?, aircraft=?, start_time=?, end_time=?,
+        status=?, total_ete=?, legs=?, warnings=?, source_updated_at=?, synced_at=UTC_TIMESTAMP(6)
         WHERE source_id=?');
     $count = 0;
-    foreach ($body['plans'] as $plan) {
-        if (!is_array($plan)) obifre_json(['error'=>'NAV LOGレコードが不正です'], 400);
-        $source = $plan['source_id'] ?? '';
-        $date = $plan['training_date'] ?? '';
-        $aircraft = $plan['aircraft'] ?? '';
-        $team = $plan['team'] ?? '';
-        $author = $plan['author'] ?? '';
-        $start = $plan['start_time'] ?? '';
-        $end = $plan['end_time'] ?? '';
-        $legs = $plan['legs'] ?? null;
-        if (!is_string($source) || !preg_match('/^[a-zA-Z0-9_-]{10,128}$/D', $source) ||
-            !is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) ||
-            !is_string($aircraft) || $aircraft === '' || strlen($aircraft) > 100 ||
-            !is_string($team) || strlen($team) > 100 ||
-            !is_string($author) || $author === '' || strlen($author) > 100 ||
-            !is_string($start) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $start) ||
-            !is_string($end) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $end) ||
-            $end <= $start || !is_array($legs) || count($legs) < 1 || count($legs) > 6 ||
-            ($plan['status'] ?? '') !== '確定') {
-            obifre_json(['error'=>'確定済みNAV LOGの必須項目を確認してください'], 400);
-        }
-        $encoded = json_encode($legs, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $find->execute([$source]);
+    foreach ($valid as $p) {
+        $legs = json_encode($p['legs'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $warnings = json_encode($p['warnings'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $find->execute([$p['source_id']]);
         if ($find->fetchColumn()) {
-            $update->execute([$date, $aircraft, $team, $author, $start, $end, $encoded, '確定', $source]);
+            $update->execute([$p['source_name'], $p['training_date'], $p['team'], $p['author'],
+                $p['aircraft'], $p['start_time'], $p['end_time'], $p['status'], $p['total_ete'],
+                $legs, $warnings, $p['source_updated_at'], $p['source_id']]);
         } else {
-            $insert->execute([$source, $date, $aircraft, $team, $author, $start, $end, $encoded, '確定']);
+            $insert->execute([$p['source_id'], $p['source_name'], $p['training_date'], $p['team'],
+                $p['author'], $p['aircraft'], $p['start_time'], $p['end_time'], $p['status'],
+                $p['total_ete'], $legs, $warnings, $p['source_updated_at']]);
         }
         $count++;
     }
-    $db->prepare("UPDATE navlog_sync_state SET last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")
+    $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")
        ->execute([$count.'件を同期しました']);
     $db->commit();
     obifre_json(['ok'=>true, 'received'=>$count]);

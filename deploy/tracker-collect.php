@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-require_once __DIR__.'/../api/tracker-lib.php';
+$root=getenv('OBIFRE_PUBLIC_ROOT') ?: __DIR__.'/../api/..';
+require_once $root.'/api/tracker-lib.php';
 try{
     $db=obifre_db();
     if((int)$db->query("SELECT GET_LOCK('obifre_tracker_collect',0)")->fetchColumn()!==1) exit;

@@ -20,11 +20,20 @@ try {
     }
     $body = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
     if (!is_array($body) || !is_array($body['plans'] ?? null) || count($body['plans']) > 500 ||
-        !is_array($body['warnings'] ?? [])) {
+        !is_array($body['warnings'] ?? []) || !is_array($body['active_source_ids'] ?? null) ||
+        count($body['active_source_ids']) > 5000) {
         obifre_json(['error'=>'NAV LOGデータの形式が不正です'], 400);
     }
 
     // Validate the complete batch before opening a transaction.
+    $activeSourceIds = [];
+    foreach ($body['active_source_ids'] as $sourceId) {
+        if (!is_string($sourceId) || strlen($sourceId) < 10 || strlen($sourceId) > 255) {
+            obifre_json(['error'=>'NAV LOG同期対象の一覧が不正です'], 400);
+        }
+        $activeSourceIds[$sourceId] = true;
+    }
+    $activeSourceIds = array_keys($activeSourceIds);
     $syncWarnings = array_values(array_filter($body['warnings'] ?? [], 'is_string'));
     $syncWarnings = array_slice(array_map(static fn($v) => mb_substr($v, 0, 500), $syncWarnings), 0, 50);
     $valid = [];
@@ -103,8 +112,21 @@ try {
         }
         $count++;
     }
+    // Mark copies that disappeared from both monitored Drive folders as deleted.
+    // Keep their rows for audit; the FLIGHT feed only shows status='確定'.
+    if (count($activeSourceIds)) {
+        $placeholders = implode(',', array_fill(0, count($activeSourceIds), '?'));
+        $deleteQuery = $db->prepare("UPDATE navlog_plans SET status='削除', synced_at=UTC_TIMESTAMP(6) WHERE source_id NOT IN ($placeholders) AND status <> '削除'");
+        $deleteQuery->execute($activeSourceIds);
+    } else {
+        $deleteQuery = $db->prepare("UPDATE navlog_plans SET status='削除', synced_at=UTC_TIMESTAMP(6) WHERE status <> '削除'");
+        $deleteQuery->execute();
+    }
+    $deleted = $deleteQuery->rowCount();
+    $message = $count.'件を同期しました / 削除扱い '.$deleted.'件';
+    if (count($syncWarnings)) $message .= ' / スキップ・警告 '.count($syncWarnings).'件: '.implode(' | ', $syncWarnings);
     $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")
-       ->execute([$count.'件を同期しました'.(count($syncWarnings) ? ' / スキップ・警告 '.count($syncWarnings).'件: '.implode(' | ', $syncWarnings) : '')]);
+       ->execute([mb_substr($message, 0, 6000)]);
     $db->commit();
     obifre_json(['ok'=>true, 'received'=>$count]);
 } catch (Throwable $error) {

@@ -1,0 +1,42 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/bootstrap.php';
+function tracker_regs(): array {
+    return array_merge(array_map(fn($n)=>sprintf('JA%03dC',$n),range(10,19)),['JA21HF','JA22HG','JA23HK','JA011T']);
+}
+function tracker_fetch(string $path): array {
+    $key=obifre_config()['flyitaly_api_key']??'';
+    if (!$key) throw new RuntimeException('Missing FlyItaly key');
+    $ch=curl_init('https://api.flyitalyadsb.com/v2/'.$path);
+    curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>['X-Api-Key: '.$key],CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>8,CURLOPT_FOLLOWLOCATION=>false]);
+    $raw=curl_exec($ch); $status=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($status!==200 || !is_string($raw)) throw new RuntimeException('Upstream error', $status);
+    $data=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+    if (!is_array($data)) throw new RuntimeException('Invalid response');
+    return $data;
+}
+function tracker_aircraft(): array {
+    $found=[];$groups=[];
+    foreach(array_chunk(tracker_regs(),5) as $group){
+        try {
+            $d=tracker_fetch('reg/'.implode(',',$group));
+            $rows=$d['ac']??(isset($d['r'])?[$d]:$d);
+            if(!is_array($rows)||!array_is_list($rows)) throw new RuntimeException('Invalid aircraft response');
+            foreach($rows as $a){
+                $r=strtoupper(str_replace('-','',trim((string)($a['r']??''))));
+                if(!in_array($r,$group,true)) continue;
+                $a['r']=$r;
+                if(!isset($found[$r])||($a['seen_pos']??INF)<($found[$r]['seen_pos']??INF)) $found[$r]=array_intersect_key($a,array_flip(['r','t','lat','lon','alt_baro','gs','track','seen_pos']));
+            }
+            $groups[]=['registrations'=>$group,'ok'=>true,'count'=>count($rows)];
+        } catch(Throwable $e){$groups[]=['registrations'=>$group,'ok'=>false,'count'=>null];}
+    }
+    $ok=count(array_filter($groups,fn($g)=>$g['ok']));
+    if(!$ok) throw new RuntimeException('All upstream requests failed');
+    return ['ac'=>array_values($found),'now'=>(int)(microtime(true)*1000),'diagnostics'=>['matchedCount'=>count($found),'groups'=>$groups,'missing'=>array_values(array_diff(tracker_regs(),array_keys($found))),'partial'=>$ok!==count($groups)]];
+}
+function tracker_date($date): DateTimeImmutable {
+    $d=is_string($date)?DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('UTC')):false;
+    if(!$d||$d->format('Y-m-d')!==$date) throw new InvalidArgumentException('日付を確認してください');
+    return $d;
+}

@@ -47,11 +47,13 @@ function syncConfirmedNavlogs() {
   }
   const plans = [];
   const fileWarnings = [];
+  const activeSourceIds = [];
   for (const file of filesById.values()) {
     const ss = SpreadsheetApp.openById(file.getId());
     const nav = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.SHEET_NAME);
     const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);
     if (!nav || !info) continue;
+    activeSourceIds.push(file.getId());
     const meta = info.getRange('B2:B8').getDisplayValues().flat();
     const planStatus = String(meta[5] || '').trim() || '作成中';
     if (planStatus !== '確定') {
@@ -92,7 +94,7 @@ function syncConfirmedNavlogs() {
       source_updated_at: Utilities.formatDate(file.getLastUpdated(), 'UTC', 'yyyy-MM-dd HH:mm:ss')
     });
   }
-  const payload = JSON.stringify({plans: plans, warnings: fileWarnings.slice(0, 50)});
+  const payload = JSON.stringify({plans: plans, warnings: fileWarnings.slice(0, 50), active_source_ids: activeSourceIds});
   const signature = bytesToHex_(Utilities.computeHmacSha256Signature(payload, secret));
   const response = UrlFetchApp.fetch(OBIFRE_NAVLOG_SYNC.API_URL, {
     method: 'post',

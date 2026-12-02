@@ -54,3 +54,35 @@ function tracker_aircraft(): array {
         return $data;
     } finally {flock($fp,LOCK_UN);fclose($fp);}
 }
+
+/* Persistent cache of completed UTC-day history. No API keys are stored. */
+function tracker_history_cached(string $path, bool $allowFetch, callable $valid): array {
+    $db=obifre_db();
+    $key=hash('sha256',$path);
+    $q=$db->prepare('SELECT payload FROM tracker_history_cache WHERE cache_key=?');
+    $q->execute([$key]);
+    $raw=$q->fetchColumn();
+    if(is_string($raw)){
+        $data=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        if(is_array($data)&&$valid($data)) return $data;
+    }
+    if(!$allowFetch) throw new RuntimeException('No archived history',404);
+    $lock='trk_'.substr($key,0,56);
+    $l=$db->prepare('SELECT GET_LOCK(?,10)');$l->execute([$lock]);
+    if((int)$l->fetchColumn()!==1) throw new RuntimeException('History busy',503);
+    try {
+        $q->execute([$key]);$raw=$q->fetchColumn();
+        if(is_string($raw)){
+            $data=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+            if(is_array($data)&&$valid($data)) return $data;
+        }
+        $data=tracker_fetch($path);
+        if($valid($data)){
+            $save=$db->prepare('INSERT INTO tracker_history_cache(cache_key,request_path,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
+            $save->execute([$key,$path,json_encode($data,JSON_THROW_ON_ERROR)]);
+        }
+        return $data;
+    } finally {
+        $u=$db->prepare('SELECT RELEASE_LOCK(?)');$u->execute([$lock]);
+    }
+}

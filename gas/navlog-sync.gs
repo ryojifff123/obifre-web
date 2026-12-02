@@ -10,7 +10,7 @@
  */
 const OBIFRE_NAVLOG_SYNC = {
   API_URL: 'https://obifre.and-otterslab.com/api/navlog.php',
-  FOLDER_ID: '1WU4SktPoXywHkd3yzIXkY-nLSPHAiDnZ',
+  FOLDER_ID: PropertiesService.getScriptProperties().getProperty('OBIFRE_NAVLOG_FOLDER_ID') || 'SET_OBIFRE_NAVLOG_FOLDER_ID',
   SHEET_NAME: 'NAVLOGVer.2.1',
   INFO_SHEET: '訓練計画情報',
   HANDLER: 'syncConfirmedNavlogs'

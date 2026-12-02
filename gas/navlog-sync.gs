@@ -86,7 +86,7 @@ function syncConfirmedNavlogs() {
       source_updated_at: Utilities.formatDate(file.getLastUpdated(), 'UTC', 'yyyy-MM-dd HH:mm:ss')
     });
   }
-  const payload = JSON.stringify({plans: plans});
+  const payload = JSON.stringify({plans: plans, warnings: fileWarnings.slice(0, 50)});
   const signature = bytesToHex_(Utilities.computeHmacSha256Signature(payload, secret));
   const response = UrlFetchApp.fetch(OBIFRE_NAVLOG_SYNC.API_URL, {
     method: 'post',

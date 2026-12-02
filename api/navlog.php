@@ -19,11 +19,14 @@ try {
         obifre_json(['error'=>'同期認証に失敗しました'], 401);
     }
     $body = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
-    if (!is_array($body) || !is_array($body['plans'] ?? null) || count($body['plans']) > 500) {
+    if (!is_array($body) || !is_array($body['plans'] ?? null) || count($body['plans']) > 500 ||
+        !is_array($body['warnings'] ?? [])) {
         obifre_json(['error'=>'NAV LOGデータの形式が不正です'], 400);
     }
 
     // Validate the complete batch before opening a transaction.
+    $syncWarnings = array_values(array_filter($body['warnings'] ?? [], 'is_string'));
+    $syncWarnings = array_slice(array_map(static fn($v) => mb_substr($v, 0, 500), $syncWarnings), 0, 50);
     $valid = [];
     foreach ($body['plans'] as $plan) {
         if (!is_array($plan)) obifre_json(['error'=>'NAV LOGレコードが不正です'], 400);
@@ -88,11 +91,17 @@ try {
         $count++;
     }
     $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), last_success_at=UTC_TIMESTAMP(6), status='success', message=? WHERE id=1")
-       ->execute([$count.'件を同期しました']);
+       ->execute([$count.'件を同期しました'.(count($syncWarnings) ? ' / スキップ・警告 '.count($syncWarnings).'件: '.implode(' | ', $syncWarnings) : '')]);
     $db->commit();
     obifre_json(['ok'=>true, 'received'=>$count]);
 } catch (Throwable $error) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
+    if (isset($db) && $db instanceof PDO && !$db->inTransaction()) {
+        try {
+            $db->prepare("UPDATE navlog_sync_state SET last_attempt_at=UTC_TIMESTAMP(6), status='error', message=? WHERE id=1")
+               ->execute(['同期失敗: '.get_class($error)]);
+        } catch (Throwable $ignored) { /* Keep the original failure response. */ }
+    }
     error_log('OBIFRE NAV LOG sync failed: '.get_class($error));
     obifre_json(['error'=>'NAV LOG同期に失敗しました'], 503);
 }

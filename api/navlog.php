@@ -41,7 +41,7 @@ try {
         if (!is_array($plan)) obifre_json(['error'=>'NAV LOGレコードが不正です'], 400);
         $sourceId = $plan['source_id'] ?? '';
         $status = $plan['status'] ?? '';
-        if (is_string($sourceId) && strlen($sourceId) >= 10 && strlen($sourceId) <= 255 &&
+        if (is_string($sourceId) && strlen($sourceId) >= 10 && strlen($sourceId) <= 191 &&
             in_array($status, ['取消', '作成中'], true)) {
             $valid[] = ['source_id'=>$sourceId, 'status'=>$status, 'status_only'=>true];
             continue;
@@ -61,7 +61,7 @@ try {
             'warnings'=>$plan['warnings'] ?? [],
             'source_updated_at'=>$plan['source_updated_at'] ?? null,
         ];
-        if (!is_string($p['source_id']) || strlen($p['source_id']) < 10 || strlen($p['source_id']) > 255 ||
+        if (!is_string($p['source_id']) || strlen($p['source_id']) < 10 || strlen($p['source_id']) > 191 ||
             !is_string($p['source_name']) || $p['source_name'] === '' ||
             !is_string($p['training_date']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $p['training_date']) ||
             !is_string($p['aircraft']) || $p['aircraft'] === '' ||

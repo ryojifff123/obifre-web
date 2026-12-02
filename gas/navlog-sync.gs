@@ -46,7 +46,7 @@ function syncConfirmedNavlogs() {
     }
   }
   const plans = [];
-  const fileWarnings = [];
+  const fileWarnings = [...(catalog.warnings || [])];
   const activeSourceIds = [];
   for (const file of filesById.values()) {
     const ss = SpreadsheetApp.openById(file.getId());

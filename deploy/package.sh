@@ -27,7 +27,7 @@ cp "$obifre"/{layout.css,obifre-api.js,board-sync.js,logo.png,copilot.png,OBIFRE
 cp "$obifre"/api/{auth,board,bootstrap,flight,health,navlog,session}.php "$stage/public/api/"
 cp "$team"/www/{index.html,manifest.json,obifre-api.js,board-sync.js} "$stage/public/team-tasks/"
 cp "$team"/www/icons/icon-{192,512}.webp "$stage/public/team-tasks/icons/"
-cp "$obifre"/deploy/{CONOHA.md,obifre-config.example.php} "$stage/"
+cp "$obifre"/deploy/{CONOHA.md,obifre-config.example.php,navlog-index-migration.sql} "$stage/"
 cp "$obifre"/gas/{Code.gs,navlog-sync.gs} "$stage/gas/"
 printf 'OBIFRE %s\nTeam Tasks Checklists %s\n' \
     "$(git -C "$obifre" rev-parse HEAD)" "$(git -C "$team" rev-parse HEAD)" > "$stage/REVISIONS.txt"

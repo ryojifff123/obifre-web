@@ -15,7 +15,7 @@ function tracker_fetch(string $path): array {
     if (!is_array($data)) throw new RuntimeException('Invalid response');
     return $data;
 }
-function tracker_aircraft(): array {
+function tracker_aircraft_uncached(): array {
     $found=[];$groups=[];
     foreach(array_chunk(tracker_regs(),5) as $group){
         try {
@@ -39,4 +39,18 @@ function tracker_date($date): DateTimeImmutable {
     $d=is_string($date)?DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('UTC')):false;
     if(!$d||$d->format('Y-m-d')!==$date) throw new InvalidArgumentException('日付を確認してください');
     return $d;
+}
+
+function tracker_aircraft(): array {
+    $path=sys_get_temp_dir().'/obifre-tracker-'.hash('sha256',__DIR__).'.json';
+    $fp=fopen($path,'c+');
+    if(!$fp) throw new RuntimeException('Cache unavailable');
+    try {
+        if(!flock($fp,LOCK_EX)) throw new RuntimeException('Cache lock unavailable');
+        $cached=json_decode(stream_get_contents($fp),true);
+        if(is_array($cached)&&isset($cached['now'])&&microtime(true)*1000-$cached['now']<55000) return $cached;
+        $data=tracker_aircraft_uncached();
+        rewind($fp);ftruncate($fp,0);fwrite($fp,json_encode($data,JSON_THROW_ON_ERROR));fflush($fp);
+        return $data;
+    } finally {flock($fp,LOCK_UN);fclose($fp);}
 }

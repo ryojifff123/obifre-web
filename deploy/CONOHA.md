@@ -34,6 +34,11 @@ OBIFRE は `https://obifre.and-otterslab.com/`、Team Tasks Checklists のWeb・
 
 FLIGHT PLANNING ASSISTANTのGoogle Apps ScriptがGoogle DriveのNAV LOG生成コピーを走査し、「訓練計画情報」シートの状態が「確定」のものを5分ごとに同期します。状態が「取消」または「作成中」に戻された場合もその状態を反映し、FLIGHTの確定済み一覧から外します。監視対象のDriveフォルダからコピーが削除・移動された場合は、DBの履歴を残したまま「削除」扱いにします。確定済みコピーの必須情報や経路が不正になった場合は、古い確定データを表示し続けないよう「作成中」に戻し、同期メッセージに理由を残します。送信先は署名付き `POST /api/navlog.php` です。APIは `navlog_plans` の既存スキーマ（source_name / total_ete / legs / warnings / source_updated_atを含む）に合わせて登録・更新し、`navlog_sync_state` を更新します。既存ダンプでは `navlog_plans.source_id` に一意インデックスがないため、同梱の `navlog-index-migration.sql` の重複確認クエリを先に実行し、重複がないことを確認してから一度だけインデックスを追加します。これによりsource_id単位の原子的なUPSERTと重複防止が成立します。重複を避けるためGoogleスプレッドシートのファイルIDをsource_idとして使います。
 
-GAS側は `gas/Code.gs` で既存のNAV LOG生成コードを更新し、`gas/navlog-sync.gs` を同じApps Scriptプロジェクトへ追加します。新しいNAV LOGコピーには `訓練計画情報` シートが自動作成されます。既存の古いコピーには同シートがないため、必要なものだけ情報シートを追加するか、新しいコードで再生成します。ConoHaの非公開設定とApps ScriptのScript Propertiesに同一の32文字以上の秘密鍵を設定します。ConoHa側の `writes_enabled` を有効化した後、GASで `installNavlogSyncTrigger()` を一度実行して権限を許可します。各コピーの訓練日・班・記入者・機体・開始/終了時刻を入力して状態を「確定」にします。
+GAS側は `gas/Code.gs` で既存のNAV LOG生成コードを更新し、`gas/navlog-sync.gs` を同じApps Scriptプロジェクトへ追加します。Apps Scriptのプロジェクト設定→スクリプト プロパティに `OBIFRE_SPREADSHEET_ID`（NAV LOG元スプレッドシートID）、`OBIFRE_NAVLOG_FOLDER_ID`（共有NAV LOGフォルダID）、`OBIFRE_NAVLOG_SYNC_SECRET`（32文字以上のランダムな秘密鍵）を登録します。IDや秘密鍵はGitHubのソースへ直接書かないでください。新しいNAV LOGコピーには `訓練計画情報` シートが自動作成されます。既存の古いコピーには同シートがないため、必要なものだけ情報シートを追加するか、新しいコードで再生成します。ConoHaの非公開設定 `navlog_sync_secret` とApps Scriptの `OBIFRE_NAVLOG_SYNC_SECRET` に同一の32文字以上の秘密鍵を設定します。ConoHa側の `writes_enabled` を有効化した後、GASで `installNavlogSyncTrigger()` を一度実行して権限を許可します。各コピーの訓練日・班・記入者・機体・開始/終了時刻を入力して状態を「確定」にします。
 
 このGAS連携はGitHubに実装案を追加済みですが、Apps Scriptプロジェクトへの反映・権限許可・実データでの同期テストは未実施です。
+
+
+## GitHub Pages
+
+開発ブランチ・mainへのpushではGitHub Pagesを自動公開しません。公開が必要な場合のみ、GitHub Actionsの `Deploy OBIFRE` を `workflow_dispatch` で手動実行します。ConoHa本番切替とは別の公開経路として扱います。

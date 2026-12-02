@@ -46,6 +46,7 @@ function syncConfirmedNavlogs() {
     }
   }
   const plans = [];
+  const fileWarnings = [];
   for (const file of filesById.values()) {
     const ss = SpreadsheetApp.openById(file.getId());
     const nav = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.SHEET_NAME);
@@ -53,7 +54,14 @@ function syncConfirmedNavlogs() {
     if (!nav || !info) continue;
     const meta = info.getRange('B2:B8').getDisplayValues().flat();
     if (String(meta[5] || '').trim() !== '確定') continue;
-    const legs = readConfirmedNavlogLegs_(nav, allPoints);
+    let legs;
+    try {
+      legs = readConfirmedNavlogLegs_(nav, allPoints);
+    } catch (error) {
+      fileWarnings.push(file.getName() + ': ' + String(error.message || error));
+      console.warn('NAV LOGをスキップ: ' + file.getName() + ' / ' + String(error.message || error));
+      continue;
+    }
     if (!legs.length) continue;
     const date = normalizeNavlogDate_(meta[0]);
     const start = normalizeNavlogTime_(meta[4]);
@@ -74,7 +82,7 @@ function syncConfirmedNavlogs() {
       status: '確定',
       total_ete: legs[legs.length - 1].cumulativeEte,
       legs: legs,
-      warnings: catalog.warnings || [],
+      warnings: [...(catalog.warnings || []), ...fileWarnings],
       source_updated_at: Utilities.formatDate(file.getLastUpdated(), 'UTC', 'yyyy-MM-dd HH:mm:ss')
     });
   }
@@ -92,7 +100,7 @@ function syncConfirmedNavlogs() {
     throw new Error('ConoHa同期失敗 HTTP ' + code + ': ' + response.getContentText().slice(0, 300));
   }
   const result = JSON.parse(response.getContentText());
-  console.log('NAV LOG同期完了: ' + result.received + '件');
+  console.log('NAV LOG同期完了: ' + result.received + '件 / スキップ: ' + fileWarnings.length + '件');
   return result;
   } finally {
     lock.releaseLock();

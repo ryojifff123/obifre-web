@@ -25,13 +25,15 @@ OBIFRE は `https://obifre.and-otterslab.com/`、Team Tasks Checklists のWeb・
 
 ## 承認後の切替
 
-1. 両アプリとネイティブ版の配布予定を揃えます。切替作業中は書き込みを停止し、旧配布物や旧ネイティブ版によるSupabaseへの書き込みをサーバー側で止められることを確認します。旧版クライアントの更新と告知だけでは、インストール済み旧版の書き込みは防げません。従来のNAVLOG同期ジョブには手を加えません。
+1. 旧アプリは運用終了済みの前提とし、現行Web・ネイティブ版の参照先をConoHa APIに統一します。旧Supabaseクライアントは現行配布物から撤去します。NAV LOG同期は別途、Google Apps Scriptから署名付きでConoHaへ送る方式に切り替えます。
 2. 最終停止時点の共有ボードと飛行計画を照合します。確認済みの件数は行の内容やその後の更新を保証しません。差分があれば書き込みを再開する前に内容と扱いを確認します。既存5テーブルを作成・上書きするSQLは同梱していません。
 3. 両Webエントリと更新済みネイティブ版が同じAPIを参照することを確認してから、1つのPHP設定で `writes_enabled` を `true` にし、両アプリの書き込みをまとめて開始します。本番の双方から相互反映を確認します。
 4. 切り戻す場合は、先にMySQLの書き込みを止めます。切替後の変更を照合してから、両アプリの接続先を同時に戻します。Netlify・Supabaseと既存の同期処理を保持します。
 
 ## NAVLOG
 
-MySQLにある確定済みNAVLOGの表示と同期状態の読み出しを実装しています。NAVLOGをSupabaseへ書き込む既存ジョブの実体は、確認したGitHubリポジトリの範囲では特定できていません。NAVLOGをMySQLへ自動で取り込む処理は未移行です。旧ジョブには変更を加えていません。
+FLIGHT PLANNING ASSISTANTのGoogle Apps ScriptがGoogle DriveのNAV LOG生成コピーを走査し、「訓練計画情報」シートの状態が「確定」のものだけを5分ごとに同期します。送信先は署名付き `POST /api/navlog.php` です。APIは `navlog_plans` の既存スキーマ（source_name / total_ete / legs / warnings / source_updated_atを含む）に合わせて登録・更新し、`navlog_sync_state` を更新します。重複を避けるためGoogleスプレッドシートのファイルIDをsource_idとして使います。
 
-調査したソースは `obifre-web`、`OBIFRE`、`sr22-flight-tracker`、`task-check-app`、`obifre-support` です。SupabaseのEdge Functionsと定期ジョブの設定、Netlifyの管理画面にあるデプロイ済みFunctionsは確認できていません。
+GAS側の `gas/navlog-sync.gs` を既存のNAV LOG生成プロジェクトへ追加し、ConoHaの非公開設定とApps ScriptのScript Propertiesに同一の32文字以上の秘密鍵を設定します。ConoHa側の `writes_enabled` を有効化した後、GASで `installNavlogSyncTrigger()` を一度実行して権限を許可します。同期対象のNAV LOGコピーには `訓練計画情報` シートが必要で、訓練日・班・記入者・機体・開始/終了時刻を入力し、状態を「確定」にします。
+
+このGAS連携はGitHubに実装案を追加済みですが、Apps Scriptプロジェクトへの反映・権限許可・実データでの同期テストは未実施です。

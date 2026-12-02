@@ -53,7 +53,13 @@ function syncConfirmedNavlogs() {
     const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);
     if (!nav || !info) continue;
     const meta = info.getRange('B2:B8').getDisplayValues().flat();
-    if (String(meta[5] || '').trim() !== '確定') continue;
+    const planStatus = String(meta[5] || '').trim() || '作成中';
+    if (planStatus !== '確定') {
+      // If a previously confirmed plan is cancelled or reopened, reflect that
+      // status so FLIGHT no longer treats the old copy as a confirmed plan.
+      plans.push({source_id: file.getId(), status: ['取消', '作成中'].includes(planStatus) ? planStatus : '作成中'});
+      continue;
+    }
     let legs;
     try {
       legs = readConfirmedNavlogLegs_(nav, allPoints);

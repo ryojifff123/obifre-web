@@ -51,9 +51,16 @@ function syncConfirmedNavlogs() {
   for (const file of filesById.values()) {
     const ss = SpreadsheetApp.openById(file.getId());
     const nav = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.SHEET_NAME);
-    const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);
-    if (!nav || !info) continue;
+    if (!nav) continue;
+    // Keep every NAV LOG copy in the active set, including legacy copies that
+    // have not received the metadata sheet yet. Never mislabel those as deleted.
     activeSourceIds.push(file.getId());
+    const info = ss.getSheetByName(OBIFRE_NAVLOG_SYNC.INFO_SHEET);
+    if (!info) {
+      fileWarnings.push(file.getName() + ': 訓練計画情報シートがありません');
+      plans.push({source_id: file.getId(), status: '作成中'});
+      continue;
+    }
     const meta = info.getRange('B2:B8').getDisplayValues().flat();
     const planStatus = String(meta[5] || '').trim() || '作成中';
     if (planStatus !== '確定') {

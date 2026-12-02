@@ -1,0 +1,55 @@
+name: Validate ConoHa migration bundle
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OBIFRE
+        uses: actions/checkout@v4
+        with:
+          path: obifre
+      - name: Checkout Team Tasks Checklists
+        uses: actions/checkout@v4
+        with:
+          repository: ryojifff123/task-check-app
+          ref: main
+          path: task-check-app
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PHP syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          find obifre/api -maxdepth 1 -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check obifre/gas/navlog-sync.gs
+          node --check obifre/obifre-api.js
+          node --check obifre/board-sync.js
+          node --check task-check-app/www/obifre-api.js
+          node --check task-check-app/www/board-sync.js
+      - name: Shell syntax check
+        run: bash -n obifre/deploy/package.sh
+      - name: Build deployment bundle
+        run: |
+          mkdir -p dist
+          bash obifre/deploy/package.sh "$PWD/task-check-app" "$PWD/dist/obifre-conoha.zip"
+          unzip -l dist/obifre-conoha.zip

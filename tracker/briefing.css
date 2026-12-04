@@ -1,0 +1,35 @@
+.brief-panel { color:#eaf2ff; }
+main > nav { flex-wrap:wrap; }
+.brief-panel h2,.brief-panel h3 { margin:.65rem 0; }
+.brief-panel a { color:#93d5ff; }
+.brief-panel button,.brief-panel select,.brief-panel input,.brief-panel textarea { font:inherit; color:#102b50;background:#f5f8fd;border:1px solid #9fb2d0;border-radius:.4rem;padding:.45rem .65rem; }
+.brief-panel button { cursor:pointer; }
+.brief-panel button:disabled { cursor:default;opacity:.55; }
+.brief-panel label { display:grid;gap:.35rem; }
+.brief-panel textarea { width:100%;resize:vertical; }
+.brief-panel pre { white-space:pre-wrap;overflow-wrap:anywhere;font:inherit; }
+.brief-panel hr { border:0;border-top:1px solid #49658a; }
+.brief-actions { display:flex;flex-wrap:wrap;align-items:end;gap:.55rem;margin:.8rem 0; }
+.brief-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem; }
+.brief-map { position:relative;overflow:hidden;isolation:isolate;height:320px;border-radius:.65rem;background:#182e47;z-index:0; }
+.brief-table { overflow:auto; }
+.brief-table table { width:100%;text-align:left; }
+.brief-table th,.brief-table td { padding:.4rem .55rem; }
+.shiori-note { display:flex;gap:1rem;align-items:center;background:#193b62;border-left:4px solid #ffd539;border-radius:.65rem;padding:.55rem 1rem; }
+.shiori-note h2 small { display:block;font-size:.68em; }
+.shiori-mark { display:grid;place-items:center;width:3.4rem;aspect-ratio:1;flex:none;background:#ffd539;border-radius:.7rem;color:#122c50;font-size:2rem; }
+.brief-card { margin:.75rem 0;padding:.85rem;background:#172d47;border:1px solid #405d80;border-radius:.65rem; }
+.brief-profile { display:block;width:100%;min-height:170px;background:#173552;border-radius:.65rem; }
+#briefPresentation { width:min(95vw,1050px);max-height:90dvh;background:#183454;color:#fff;border:1px solid #aac5e8;border-radius:.65rem; }
+#briefPresentation::backdrop { background:#0a1628cf; }
+#presentScript { white-space:pre-wrap;font-size:var(--presentation-size,1.25rem); }
+@media print {
+  body:has(#briefing:not([hidden])) { color:black!important;background:white!important; }
+  body:has(#briefing:not([hidden])) header, body:has(#briefing:not([hidden])) nav,
+  body:has(#briefing:not([hidden])) footer, .brief-panel .brief-actions,
+  .brief-panel .shiori-note, .brief-panel textarea, #briefHistory { display:none!important; }
+  #briefing,.brief-card { color:black;background:white;border-color:#888; }
+  .brief-panel p,.brief-panel a { color:black; }
+  .brief-card { break-inside:avoid; }
+}
+html:has(#briefing:not([hidden])) { scroll-padding-bottom:85px; }

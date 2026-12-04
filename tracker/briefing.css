@@ -164,3 +164,101 @@ main.tracker-main:has(#briefing:not([hidden])) .brief-intro { display:flex;flex-
 #shioriChatStatus { margin:0;font-size:.85rem; }
 #shioriChatStatus:empty { display:none; }
 #shioriChat .shiori-suggestions { margin:0; }
+
+/* ASSIST flight deck. The app's shared bottom navigation remains in use. */
+main.tracker-main:has(#briefing:not([hidden])) > .obifre-tracker-intro {
+  background:linear-gradient(90deg,#0b2649e8 0%,#123c70bf 52%,#2473a252 100%),url("assist-airfield.webp") center 48% / cover,#173f70;
+  padding:.65rem 1.1rem;
+}
+main.tracker-main:has(#briefing:not([hidden])) > nav {
+  margin:.5rem 0 .65rem;padding:.35rem .45rem;gap:.35rem;background:#113659;border-radius:.7rem;
+}
+main.tracker-main:has(#briefing:not([hidden])) > nav button:not(.active) { color:#f4f8ff;background:#21486b;border-color:#58789a; }
+.brief-deck {
+  padding:clamp(8px,1.2vw,16px);border:1px solid #9fbad0;border-radius:16px;
+  background:linear-gradient(100deg,#173d6866,#badbf2b3),url("assist-airfield.webp") center / cover,#6f9dc3;
+}
+#briefing .brief-dashboard {
+  grid-template-columns:minmax(0,1.6fr) minmax(0,1.08fr) minmax(0,1.34fr);
+  background:transparent;align-items:stretch;padding:0;gap:clamp(7px,1vw,12px);
+}
+#briefing .shiori-note {
+  min-height:230px;align-items:center;position:relative;isolation:isolate;
+}
+#briefing .shiori-note:has(.shiori-art:not([hidden])) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#briefing .shiori-note picture {
+  width:100%;align-self:end;display:block;transform:scale(1.14);
+  transform-origin:bottom left;
+}
+#briefing .shiori-art { max-height:270px;object-position:bottom left; }
+#briefing .shiori-bubble {
+  z-index:1;position:relative;padding:clamp(9px,1vw,14px);border-radius:17px;text-shadow:none;
+  background:#f8fcfff7;box-shadow:0 6px 16px #12355745;
+}
+#briefing .shiori-bubble p { margin:.45rem 0 .65rem;line-height:1.43;font-size:.91rem; }
+#briefing .shiori-bubble h2 { margin:0;font-size:1.45rem; }
+#briefing .shiori-bubble small { font-size:.59em; }
+#briefing .brief-launchers > * { align-self:stretch;background:#f7fbfff0;box-shadow:0 2px 6px #1235573b; }
+#briefing .brief-script-board { background:#eef5fff5;box-shadow:0 4px 10px #12355738; }
+.brief-board-heading { display:flex;align-items:center;justify-content:space-between;background:#ffda37;gap:.3rem;padding:.15rem .5rem; }
+#briefing .brief-board-heading h2 { padding:.35rem .2rem; }
+#briefing .brief-board-heading button { flex:none;font-size:.71rem;padding:.22rem .42rem;border-radius:1rem;border-color:#fff;background:#fffdf1; }
+#briefing .brief-script-board ol { max-height:145px; }
+#briefing .brief-script-board li { font-size:.84rem;line-height:1.28; }
+#briefing .brief-mode-buttons { justify-content:space-between; }
+#briefing .brief-mode-buttons button { flex:1;white-space:nowrap;padding:.35rem .3rem;font-size:.78rem; }
+#briefing .brief-planbar {
+  margin:.55rem 0 0;display:grid;grid-template-columns:minmax(142px,1fr) minmax(0,1.4fr) minmax(0,2.8fr) auto;
+  gap:.65rem;padding:.5rem .6rem;align-items:center;background:#f3f8fff5;text-align:left;
+}
+.brief-plan-select { padding:.35rem .45rem;border-radius:8px;background:#173d64;color:white;min-width:0; }
+#briefing .brief-plan-select label { display:block;min-width:0;color:white;font-size:.72rem;line-height:1.25; }
+#briefing .brief-plan-select select { width:100%;margin-top:.18rem;font-size:.82rem;padding:.18rem; }
+#briefing #briefSummary { margin:0;font-size:1.02rem;line-height:1.25;font-weight:800;color:#153052; }
+#briefing #briefPlanMeta { margin:.22rem 0 0;color:#314e70;font-size:.75rem;line-height:1.28; }
+.brief-metrics { display:grid;grid-template-columns:repeat(3,minmax(82px,.8fr)) minmax(0,1.9fr);margin:0;gap:.1rem; }
+.brief-metrics div { min-width:0;padding:0 .45rem;border-left:1px solid #b4c7dc; }
+.brief-metrics dt { color:#3a5472;font-size:.73rem; }
+.brief-metrics dd { color:#153052;font-size:.86rem;font-weight:750;margin:.15rem 0 0;overflow-wrap:anywhere; }
+#briefing #briefReload { padding:.25rem .6rem;font-size:1.2rem; }
+#briefing #briefStatus { margin:.18rem .2rem;color:#102e4d;font-size:.73rem; }
+#briefing #briefStatus:empty { display:none; }
+.brief-overview { display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1.05fr) minmax(0,1fr);gap:.45rem;margin-top:.42rem; }
+.brief-overview-card {
+  min-width:0;border:1px solid #c8d9ec;border-radius:.65rem;background:#f4f9fff5;
+  color:#1c3b5e;padding:.45rem;overflow:hidden;text-align:left;
+}
+#briefing .brief-overview-card h3 { font-size:.85rem;margin:0 0 .3rem;color:inherit; }
+.brief-overview-card h3 small { font-weight:600;color:inherit; }
+#briefing .brief-profile-card { background:#16395c;color:#f2f7ff; }
+#briefProfile { font-size:.81rem; }
+#briefProfile svg { min-height:0;height:clamp(98px,12vw,143px); }
+#briefing .brief-profile-caption { margin:.12rem .15rem 0;font-size:.7rem;color:#d6e7f9; }
+#briefing #briefMapHome .brief-map { height:clamp(120px,12vw,165px); }
+#briefing #briefMapEmpty { margin:0;min-height:110px;display:grid;place-items:center;font-size:.8rem;background:#e5eef8;border-radius:.4rem; }
+#briefing #briefMapEmpty[hidden] { display:none; }
+#briefWeatherData { max-height:175px;overflow:auto;font-size:.8rem; }
+.brief-weather-station { padding:.25rem .42rem;border-bottom:1px solid #d3e0ef; }
+#briefing .brief-weather-station p { margin:.1rem 0;color:#263d57;overflow-wrap:anywhere;line-height:1.25;font-size:.73rem; }
+#briefWeatherData summary { cursor:pointer;margin:.3rem 0;color:#183e68; }
+@media (max-width:930px) {
+  #briefing .brief-dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #briefing .brief-planbar { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto; }
+  .brief-metrics { grid-column:1/-1;grid-row:2; }
+  .brief-overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .brief-weather-card { grid-column:1/-1; }
+}
+@media (max-width:620px) {
+  #briefing .brief-dashboard,.brief-overview { grid-template-columns:minmax(0,1fr); }
+  #briefing .shiori-note { min-height:0; }
+  #briefing .shiori-note picture { transform:none; }
+  #briefing .shiori-note:has(.shiori-art:not([hidden])) { grid-template-columns:minmax(65px,.55fr) minmax(0,1.45fr); }
+  #briefing .brief-launchers > * { min-height:52px; }
+  #briefing .brief-planbar { grid-template-columns:minmax(0,1fr) auto; }
+  .brief-plan-identity { grid-row:2;grid-column:1/-1; }
+  .brief-metrics { grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.5rem; }
+}
+@media print {
+  .brief-deck { background:white;border:0;padding:0; }
+  .brief-overview-card { break-inside:avoid; }
+}

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/session.php';
+require_once __DIR__.'/assist-errors.php';
 require_once __DIR__.'/shiori-provider.php';
 
 function shiori_excerpt(string $value,int $limit=420): string {
@@ -147,11 +148,6 @@ try {
 } catch(ShioriProviderError $error) {
     error_log('SHIORI Groq status '.(int)$error->getCode());
     obifre_json(['error'=>$error->getMessage()],$error->getCode()===429?429:503);
-} catch(PDOException $error) {
-    if ($error->getCode()==='42S02') {
-        obifre_json(['error'=>'SHIORI用のテーブルが見つかりません。hi325_obifreでナレッジ追加SQLを確認してください'],503);
-    }
-    obifre_failure($error);
 } catch(Throwable $error) {
-    obifre_failure($error);
+    assist_error($error);
 }

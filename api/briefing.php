@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/session.php';
+require_once __DIR__.'/assist-errors.php';
 require_once __DIR__.'/tracker-lib.php';
 
 // Shared, per-installation cache. Failures also have a short retry delay.
@@ -119,5 +120,5 @@ try {
     if (!$q->rowCount()) obifre_json(['error'=>'確定済みNAV LOGが見つかりません'],404);
     obifre_json(['id'=>$db->lastInsertId()],201);
 } catch (Throwable $error) {
-    obifre_failure($error);
+    assist_error($error);
 }

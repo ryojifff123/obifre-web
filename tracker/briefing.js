@@ -100,6 +100,9 @@
       map.map.invalidateSize();
       map.map.fitBounds(bounds,{padding:[24,24],maxZoom:11});
     }
+    $('briefDistance').textContent = distance
+      ? (intervals.length === legs.length ? '' : '部分 ') + distance.toFixed(1) + ' NM'
+      : '要確認';
     const root = $('briefProfile');
     root.replaceChildren();
     const known = intervals.filter(item => item.alt !== null);
@@ -138,8 +141,9 @@
     const my = ++weatherGeneration;
     const targets = stations(legsOf(plan));
     weather = [];
-    $('briefWeatherData').replaceChildren();
+    $('briefWeatherData').textContent = '気象資料を取得中…';
     if (!targets.length) {
+      $('briefWeatherData').textContent = '経路上のICAO空港コードを確認できません';
       message('経路上のICAO空港コードを確認できませんでした。公式資料で確認してくださいね。');
       return;
     }
@@ -153,22 +157,55 @@
       if (my !== weatherGeneration) return;
     }
     weather = results;
-    $('briefWeatherData').append(node('pre',reportText()));
+    const weatherPanel = $('briefWeatherData');
+    weatherPanel.replaceChildren();
+    for (const station of targets) {
+      const group = node('article');
+      group.className = 'brief-weather-station';
+      group.append(node('strong', station));
+      for (const report of results.filter(item => item.station === station)) {
+        const raw = report.data?.[0];
+        const text = raw?.rawOb || raw?.rawTAF;
+        const line = node('p', text || report.kind.toUpperCase() + ' · 未取得');
+        if (text) line.title = text;
+        group.append(line);
+      }
+      weatherPanel.append(group);
+    }
+    const details = node('details');
+    details.append(node('summary','原文・発表時刻・出典'),node('pre',reportText()));
+    weatherPanel.append(details);
     const missing = results.some(item => !item.ok || !item.data?.length);
     message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
       : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
+  let plansLoaded = false;
   async function loadPlans() {
     const button = $('briefReload');
     if(button.disabled)return;
     button.disabled = true;
     status('確定済みNAV LOGを取得中…');
     try {
-      plans = (await api('plans')).plans ?? [];
+      let response;
+      try {
+        response=await api('plans');
+      } catch (error) {
+        if (![404,500,502,503,504].includes(error.status)) throw error;
+        try {
+          const flight=await Obifre.request('flight.php');
+          if(!Array.isArray(flight.navlog))throw error;
+          response={plans:flight.navlog.filter(item=>item.status==='確定')};
+        } catch {
+          throw error;
+        }
+      }
+      plans = response.plans ?? [];
       const selected = $('briefPlan').value;
       $('briefPlan').replaceChildren(new Option('選択してください',''), ...plans.map(p =>
         new Option([p.training_date,p.aircraft,p.team,names(p).join(' → ')].filter(Boolean).join(' / '),p.source_id)));
-      $('briefPlan').value = selected;
+      $('briefPlan').value = selected || (plans.length === 1 && !plansLoaded ? plans[0].source_id : '');
+      if (!selected && $('briefPlan').value) $('briefPlan').onchange();
+      plansLoaded = true;
       if (!$('briefPlan').value && plan) $('briefPlan').onchange();
       status(plans.length ? plans.length + '件の確定NAV LOG' : '確定済みNAV LOGがありません');
     } catch (error) { status(error.message); } finally { button.disabled = false; }
@@ -178,15 +215,34 @@
     generation++; weatherGeneration++;
     plan = plans?.find(p => p.source_id === $('briefPlan').value);
     $('briefDetails').hidden = !plan;
-    $('briefSummary').textContent = '';
+    $('briefSummary').textContent = '確定済みNAV LOGを選択';
+    $('briefPlanMeta').textContent = '';
+    $('briefMapHome').hidden = !plan;
+    $('briefMapEmpty').hidden = !!plan;
+    for (const id of ['briefDistance','briefDuration','briefAltitude','briefRouteNames']) $(id).textContent = '—';
+    $('briefProfile').textContent = 'NAV LOGを選択すると表示されます';
+    $('briefWeatherData').textContent = 'NAV LOGを選択すると表示されます';
     sections = []; weather = [];
     $('briefNotam').value = '';
     $('briefHistory').replaceChildren();
     drawScript();
     if (!plan) return;
-    $('briefSummary').textContent = [plan.training_date,plan.aircraft,plan.team,
-      required(plan.start_time?.slice(0,5))+'–'+required(plan.end_time?.slice(0,5))+' JST',
-      '所要 '+required(plannedMinutes(plan))+' 分',names(plan).join(' → ')].filter(Boolean).join(' / ');
+    const points = names(plan);
+    $('briefSummary').textContent = points.length > 1 ? points[0]+' → '+points.at(-1) : '確定済み NAV LOG';
+    $('briefPlanMeta').textContent = [plan.training_date,plan.aircraft,plan.team,
+      plan.start_time && plan.end_time ? plan.start_time.slice(0,5)+'–'+plan.end_time.slice(0,5)+' JST' : '時刻要確認']
+      .filter(Boolean).join('  /  ');
+    const minutes = plannedMinutes(plan);
+    $('briefDuration').textContent = minutes === null ? '要確認' : minutes+' 分';
+    const levels = [...new Set(legsOf(plan).map(leg=>altitude(leg.altitudeRaw)))];
+    const knownLevels = levels.filter(value=>value!==null).sort((a,b)=>a-b);
+    const formatLevel = value => value.toLocaleString('ja-JP');
+    $('briefAltitude').textContent = !knownLevels.length ? '要確認'
+      : (knownLevels.length > 1 ? formatLevel(knownLevels[0])+'–'+formatLevel(knownLevels.at(-1)) : formatLevel(knownLevels[0]))
+        +' ft'+(levels.includes(null)?' / 一部未確認':'');
+    const route = points.join(' → ');
+    $('briefRouteNames').textContent = route || '要確認';
+    $('briefRouteNames').title = route;
     drawRoute();
     loadWeather();
   };

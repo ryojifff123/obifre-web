@@ -20,14 +20,14 @@ function content_id(mixed $id): string {
 function content_text(mixed $value, int $limit, bool $optional = false): string {
     $value = is_string($value) ? trim($value) : '';
     if ((!$optional && $value === '') || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $limit) {
-        content_fail('タイトル・投稿者・ジャンル・説明の入力を確認してください');
+        content_fail('タイトル・投稿者・課目・説明の入力を確認してください');
     }
     return $value;
 }
 
 function content_metadata(array $input): array {
     return [content_text($input['title'] ?? null, 180), content_text($input['author'] ?? null, 120),
-        content_text($input['genre'] ?? null, 100), content_text($input['description'] ?? null, 4000, true)];
+        content_text($input['genre'] ?? null, 100, true), content_text($input['description'] ?? null, 4000, true)];
 }
 
 function content_url(mixed $value): string {

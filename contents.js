@@ -53,11 +53,11 @@ window.ObifreContents = (() => {
     for (const [value, label] of Object.entries(labels)) kind.input.add(new Option(label, value));
     const title = control('title', 'タイトル', 'text', 180);
     const author = control('author', '投稿者', 'select');
-    const genre = control('genre', 'ジャンル', 'text', 100);
+    const genre = control('genre', '課目（任意）', 'text', 100);
     const desc = control('description', '説明', 'textarea', 4000);
     const url = control('external_url', '外部URL', 'url', 2048);
     const upload = control('file', item ? 'ファイルを差し替える（任意、約8.4 MBまで）' : 'ファイル（約8.4 MBまで）', 'file');
-    for (const field of [title, author, genre]) field.input.required = true;
+    for (const field of [title, author]) field.input.required = true;
     if (item) {
       kind.input.value = item.kind;
       kind.input.disabled = true;
@@ -276,7 +276,7 @@ window.ObifreContents = (() => {
         }
         const body = node('div', null, 'contents-card-body');
         body.append(node('h2', item.title), node('small', [item.genre, item.author,
-          new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo'}).format(new Date(item.created_at.replace(' ','T')+'Z'))].join(' · ')), node('p', item.description));
+          new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo'}).format(new Date(item.created_at.replace(' ','T')+'Z'))].filter(Boolean).join(' · ')), node('p', item.description));
         const actions = node('div', null, 'contents-actions');
         if (item.kind === 'pdf') {
           for (const mode of ['book', 'dolphin']) {
@@ -316,7 +316,7 @@ window.ObifreContents = (() => {
         main.inert = false;
         $('admin').hidden = admin || window.Capacitor?.isNativePlatform?.() === true;
         const previous = $('genre').value;
-        $('genre').replaceChildren(new Option('すべて', ''), ...[...new Set(items.map(i => i.genre))]
+        $('genre').replaceChildren(new Option('すべて', ''), ...[...new Set(items.map(i => i.genre).filter(Boolean))]
           .sort((a, b) => a.localeCompare(b, 'ja')).map(genre => new Option(genre, genre)));
         $('genre').value = [...$('genre').options].some(option => option.value === previous) ? previous : '';
         draw();

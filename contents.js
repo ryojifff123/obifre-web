@@ -52,7 +52,7 @@ window.ObifreContents = (() => {
     const kind = control('kind', '資料の形式', 'select');
     for (const [value, label] of Object.entries(labels)) kind.input.add(new Option(label, value));
     const title = control('title', 'タイトル', 'text', 180);
-    const author = control('author', '投稿者', 'text', 120);
+    const author = control('author', '投稿者', 'select');
     const genre = control('genre', 'ジャンル', 'text', 100);
     const desc = control('description', '説明', 'textarea', 4000);
     const url = control('external_url', '外部URL', 'url', 2048);
@@ -61,7 +61,7 @@ window.ObifreContents = (() => {
     if (item) {
       kind.input.value = item.kind;
       kind.input.disabled = true;
-      for (const field of [title, author, genre, desc, url]) field.input.value = item[field.input.name] || '';
+      for (const field of [title, genre, desc, url]) field.input.value = item[field.input.name] || '';
     }
     function updateKind() {
       const choice = kind.input.value;
@@ -76,6 +76,21 @@ window.ObifreContents = (() => {
     const save = node('button', item ? '変更を保存' : '登録', 'contents-primary');
     form.append(kind.label, title.label, author.label, genre.label, desc.label, url.label, upload.label, save);
     body.append(form);
+    save.disabled = true;
+    author.input.add(new Option('取得中…', ''));
+    Obifre.request('board.php?view=names').then(({members}) => {
+      const names = new Set(Array.isArray(members)
+        ? members.filter(name => typeof name === 'string').map(name => name.trim()).filter(Boolean) : []);
+      if (item?.author) names.add(item.author);
+      author.input.replaceChildren(new Option('投稿者を選択', ''));
+      for (const name of names) author.input.add(new Option(name, name));
+      author.input.value = item?.author || '';
+      save.disabled = names.size === 0;
+      if (!names.size) status.textContent = 'TASKSに回期メンバーを登録してください';
+    }).catch(error => {
+      author.input.replaceChildren(new Option('メンバーを取得できません', ''));
+      status.textContent = error.message;
+    });
     form.onsubmit = async event => {
       event.preventDefault();
       save.disabled = true;

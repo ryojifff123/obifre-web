@@ -62,25 +62,31 @@ html body header.obifre-common .obifre-section {
 }
 html body header.obifre-common #nav { display: flex !important; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 html body header.obifre-common button, html body header.obifre-common select { min-height: 44px; }
-html body .obifre-tabs {
+html body nav.obifre-tabs {
+  box-sizing: border-box;
   position: fixed; inset: auto 0 0; z-index: 10000;
+  width: 100% !important; max-width: none !important;
   display: flex !important; justify-content: safe center !important;
   flex-wrap: nowrap !important; gap: 0 !important; margin: 0 !important;
   overflow-x: auto; background: white !important;
-  border-top: 1px solid #d9e1eb; padding-bottom: env(safe-area-inset-bottom);
-  font: 700 11px system-ui, sans-serif;
+  border: 0; border-top: 1px solid #d9e1eb;
+  padding: 0 0 env(safe-area-inset-bottom) !important;
+  box-shadow: 0 -2px 12px #102b5509;
 }
-html body .obifre-tabs a {
-  box-sizing: border-box; flex: 1 0 auto !important;
-  min-width: 66px !important; max-width: 158px;
-  text-align: center; padding: 8px 7px !important;
+html body nav.obifre-tabs > a {
+  box-sizing: border-box;
+  flex: 0 0 max(110px, min(10%, 144px)) !important;
+  min-width: 0 !important; max-width: none !important;
+  height: 63px !important; min-height: 63px !important;
+  margin: 0 !important; padding: 8px 5px !important;
+  text-align: center; white-space: nowrap;
   border-top: 3px solid transparent; color: #12366d; text-decoration: none;
-  font-size: 11px !important; white-space: nowrap;
+  font: 700 11px/16px system-ui, sans-serif !important; letter-spacing: 0 !important;
 }
-html body .obifre-tabs a span { display: flex !important; justify-content: center; height: 24px; margin-bottom: 3px; }
-html body .obifre-tabs svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-html body .obifre-tabs a.active { border-top-color: #d9a400 !important; background: #f3f6fc; }
-html body .obifre-tabs a:focus-visible { outline: 2px solid #12366d; outline-offset: -3px; }
+html body nav.obifre-tabs > a span { display: flex !important; justify-content: center; align-items: center; height: 24px !important; margin: 0 0 3px !important; }
+html body nav.obifre-tabs > a svg { width: 22px !important; height: 22px !important; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html body nav.obifre-tabs > a.active { border-top-color: #d9a400 !important; background: #f3f6fc !important; }
+html body nav.obifre-tabs > a:focus-visible { outline: 2px solid #12366d; outline-offset: -3px; }
 .obifre-tracker-intro { max-width: 1440px; margin: 0 auto; padding: 16px 24px; background: white; color: #102b55; }
 .obifre-tracker-intro h1 { font-size: 24px; margin: 4px 0 12px; }
 @media (max-width: 850px) {

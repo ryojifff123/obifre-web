@@ -144,6 +144,14 @@ try {
     }
     if(!$approved)obifre_json(['error'=>'外部AIで整理できる公開資料がありません'],422);
     obifre_json([...shiori_ai_summary($db,$settings,$approved,$session),'sources'=>$links]);
+} catch(ShioriProviderError $error) {
+    error_log('SHIORI Groq status '.(int)$error->getCode());
+    obifre_json(['error'=>$error->getMessage()],$error->getCode()===429?429:503);
+} catch(PDOException $error) {
+    if ($error->getCode()==='42S02') {
+        obifre_json(['error'=>'SHIORI用のテーブルが見つかりません。hi325_obifreでナレッジ追加SQLを確認してください'],503);
+    }
+    obifre_failure($error);
 } catch(Throwable $error) {
     obifre_failure($error);
 }

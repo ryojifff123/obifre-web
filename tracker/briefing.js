@@ -177,6 +177,7 @@
     generation++; weatherGeneration++;
     plan = plans?.find(p => p.source_id === $('briefPlan').value);
     $('briefDetails').hidden = !plan;
+    $('briefSummary').textContent = '';
     sections = []; weather = [];
     $('briefNotam').value = '';
     $('briefHistory').replaceChildren();
@@ -190,10 +191,19 @@
   };
   $('briefWeather').onclick = loadWeather;
   function drawScript() {
+    const outline = $('briefOutline');
+    if (sections.length) outline.replaceChildren(...sections.map((item,index) => {
+      const entry=node('li',item.title);
+      entry.tabIndex=0;
+      entry.addEventListener('click',()=>document.getElementById('brief-script-'+index)?.scrollIntoView({block:'center'}));
+      entry.addEventListener('keydown',event=>{if(event.key==='Enter')entry.click();});
+      return entry;
+    }));
+    else outline.replaceChildren(...['飛行計画','経路および計画高度','気象状況','航空交通状況','NOTAM'].map(title=>node('li',title)));
     const root = $('briefScript');
     root.replaceChildren();
     sections.forEach((item,index) => {
-      const card=node('article'); card.className='brief-card';
+      const card=node('article'); card.className='brief-card';card.id='brief-script-'+index;
       card.append(node('h3',(index+1)+'. '+item.title),node('small',(item.manual?'手動編集':'テンプレート生成')+' · '+(item.reviewed?'確認済み':'要確認')));
       if (mode === 'edit') {
         const title=node('input'); title.value=item.title; title.maxLength=70; title.setAttribute('aria-label','項目名');
@@ -377,5 +387,42 @@
     if(!plans)loadPlans();
     map?.map.invalidateSize();
   });
+  document.addEventListener('shiori-draft',event=>{
+    if(!plan){status('先に確定済みNAV LOGを選択してください');$('briefPlan').focus();return;}
+    if(sections.length>=30){status('台本は30項目まで追加できます');return;}
+    if(!sections.length)sections=generate();
+    const entry=event.detail;
+    const title=entry.action==='answer'?'公開資料のAI要約（下書き）':'関連資料（確認用）';
+    const evidence=entry.sources.map(source=>[source.title,source.date,source.page?'p.'+source.page:'',source.text,source.link].filter(Boolean).join(' · ')).join('\n');
+    sections.push(template('custom',title,[...entry.text].slice(0,2700).join(''),[...evidence].slice(0,2400).join('')));
+    mode='edit';
+    drawScript();
+    status('関連資料を確認前の台本項目として追加しました');
+    $('briefScript').lastElementChild?.scrollIntoView({block:'center'});
+  });
+  const art = document.querySelector('.shiori-art');
+  const revealArt = () => { if (art.naturalWidth) art.hidden = false; };
+  art.addEventListener('load',revealArt);
+  if (art.complete) revealArt();
+  for (const button of document.querySelectorAll('[data-jump], [data-script], [data-traffic]')) {
+    button.addEventListener('click',()=>{
+      if (button.hasAttribute('data-traffic')) {
+        document.querySelector('[data-tab="traffic"]').click();
+      } else if (!plan) {
+        $('briefPlan').focus();
+        status('先に確定済みNAV LOGを選択してください');
+      } else if (button.dataset.jump) {
+        $(button.dataset.jump).scrollIntoView({block:'center'});
+      } else if (!sections.length) {
+        status('先に台本を生成してください');
+        $('scriptGenerate').focus();
+      } else $(button.dataset.script).click();
+    });
+  }
+  if(location.hash==='#briefing'){
+    Obifre.getSession().then(session=>{
+      if(session.roles?.flight)document.querySelector('[data-tab="briefing"]').click();
+    }).catch(()=>{});
+  }
   setInterval(()=>{if(!document.hidden&&!$('traffic').hidden)refreshTraffic();},60000);
 })();

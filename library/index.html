@@ -51,6 +51,7 @@ if (sharedContentId) {
   $('library').classList.add('hidden');
   $('choice').classList.add('hidden');
   let sharedRequest = 0;
+  const requestedPage = Number(contentQuery.get('page'));
   const loadShared = async () => {
     const ticket = ++sharedRequest;
     try {
@@ -60,6 +61,7 @@ if (sharedContentId) {
       if (ticket !== sharedRequest) return;
       await openBook({id:'shared:'+item.id,name:item.title,shared:true,blob},
         contentQuery.get('mode') === 'dolphin' ? 'study' : 'contents');
+      if (ticket === sharedRequest && doc && Number.isInteger(requestedPage) && requestedPage > 0) jump(requestedPage);
     } catch (error) {
       if (ticket !== sharedRequest) return;
       $('reader').classList.remove('hidden');

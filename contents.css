@@ -1,0 +1,29 @@
+.contents-page { margin: 0; padding-bottom: calc(80px + env(safe-area-inset-bottom)); color: #102b55; background: #f4f7fc; font: 16px/1.5 system-ui, sans-serif; }
+.contents-main { box-sizing: border-box; max-width: 1440px; margin: auto; padding: clamp(12px, 3vw, 30px); }
+.contents-toolbar, .contents-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.contents-toolbar label, .contents-dialog form label { display: grid; gap: 4px; font-weight: 650; font-size: .9rem; }
+.contents-toolbar .contents-favorite { display: flex; align-items: center; min-height: 42px; }
+.contents-main :is(button,input,select), .contents-dialog :is(button,input,select,textarea), .contents-link-button {
+  box-sizing: border-box; min-height: 42px; border: 1px solid #c8d5e8; border-radius: 8px; padding: 8px 11px;
+  font: inherit; color: #153d85; background: white;
+}
+.contents-main button, .contents-dialog button { cursor: pointer; }
+.contents-main .contents-primary, .contents-dialog .contents-primary { background: #153d85; color: white; border-color: #153d85; }
+.contents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 16px; }
+.contents-card { min-width: 0; background: white; border: 1px solid #d5deea; border-radius: 14px; overflow: hidden; }
+.contents-card-body { padding: 14px; display: grid; gap: 8px; overflow-wrap: anywhere; }
+.contents-card h2, .contents-card p { margin: 0; }
+.contents-card h2 { font-size: 1.1rem; }
+.contents-card p { white-space: pre-wrap; }
+.contents-card img, .contents-placeholder { width: 100%; height: 155px; object-fit: contain; background: #edf3fb; }
+.contents-placeholder { display: grid; place-items: center; color: #153d85; font-weight: 800; border-top: 3px solid #d9a400; }
+.contents-dialog { box-sizing: border-box; width: min(92vw, 660px); max-height: 87dvh; overflow: auto; border: 1px solid #d5deea; border-radius: 14px; padding: 20px; color: #102b55; font: 16px/1.5 system-ui, sans-serif; }
+.contents-dialog::backdrop { background: #102b5570; }
+.contents-dialog form { display: grid; gap: 11px; }
+.contents-dialog [hidden] { display: none !important; }
+.contents-dialog img { display: block; max-width: 100%; max-height: 70dvh; margin-inline: auto; }
+.contents-dialog ul { display: grid; gap: 8px; padding-inline-start: 20px; }
+.contents-dialog [role=status] { color: #94430b; }
+.contents-link-button { display: inline-block; text-decoration: none; }
+[data-content-entry] { scroll-margin-top: 90px; }
+[data-content-entry]:target, [data-content-entry].contents-related-focus { outline: 3px solid #d9a400; }

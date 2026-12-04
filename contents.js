@@ -56,7 +56,7 @@ window.ObifreContents = (() => {
     const genre = control('genre', 'ジャンル', 'text', 100);
     const desc = control('description', '説明', 'textarea', 4000);
     const url = control('external_url', '外部URL', 'url', 2048);
-    const upload = control('file', item ? 'ファイルを差し替える（任意、8 MiBまで）' : 'ファイル（8 MiBまで）', 'file');
+    const upload = control('file', item ? 'ファイルを差し替える（任意、約8.4 MBまで）' : 'ファイル（約8.4 MBまで）', 'file');
     for (const field of [title, author, genre]) field.input.required = true;
     if (item) {
       kind.input.value = item.kind;

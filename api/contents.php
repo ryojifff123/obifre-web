@@ -69,7 +69,7 @@ function content_upload(string $kind): array {
     $upload = $_FILES['file'] ?? [];
     if (($upload['error'] ?? null) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'] ?? '') ||
         ($upload['size'] ?? 0) < 1 || $upload['size'] > CONTENT_LIMIT) {
-        content_fail('8 MiB以下のファイルを選択してください', 413);
+        content_fail('約8.4 MB以下のファイルを選択してください', 413);
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
     $allowed = $kind === 'pdf' ? ['application/pdf'] : ['image/png','image/jpeg','image/webp','image/gif'];

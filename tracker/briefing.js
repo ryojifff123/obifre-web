@@ -160,6 +160,7 @@
   }
   async function loadPlans() {
     const button = $('briefReload');
+    if(button.disabled)return;
     button.disabled = true;
     status('確定済みNAV LOGを取得中…');
     try {
@@ -304,31 +305,70 @@
       if(!response.scripts.length)$('briefHistory').append(node('p','保存履歴はありません'));
     }catch(error){if(g===generation)status('履歴を取得できません：'+error.message);}
   };
+  const presentation=$('briefPresentation');
   function present(){
     const item=sections[presentIndex];
     if(!item)return;
-    $(item.key === 'route' ? 'presentMap' : 'briefMapHome').append($('briefMap'));
+    const showMap=['plan','route'].includes(item.key);
+    $('presentMap').hidden=!showMap;
+    $(showMap?'presentMap':'briefMapHome').append($('briefMap'));
     requestAnimationFrame(()=>map?.map.invalidateSize());
     $('presentEvidence').textContent=item.evidence||'根拠は要確認です。';
-    $('presentScript').replaceChildren(node('h3',item.title),node('div',item.text));
+    const label=node('p',item.reviewed?'確認済み':'要確認');
+    label.className='present-review';
+    $('presentScript').replaceChildren(label,node('h3',item.title),node('div',item.text));
     $('presentProgress').textContent=(presentIndex+1)+' / '+sections.length;
+    $('presentMeter').max=sections.length;
+    $('presentMeter').value=presentIndex+1;
+    $('presentSelect').value=String(presentIndex);
     $('presentPrev').disabled=presentIndex===0;
     $('presentNext').disabled=presentIndex===sections.length-1;
+    $('presentScript').scrollTop=0;
+    presentation.querySelector('.present-reference').scrollTop=0;
   }
-  $('briefPresentation').addEventListener('close',()=>{
+  function movePresentation(index){
+    if(index<0||index>=sections.length)return;
+    presentIndex=index;
+    present();
+  }
+  presentation.addEventListener('close',()=>{
     $('briefMapHome').append($('briefMap'));
     map?.map.invalidateSize();
+    if(document.fullscreenElement===presentation)document.exitFullscreen().catch(()=>{});
   });
-  $('scriptPresent').onclick=()=>{if(sections.length){presentIndex=0;present();$('briefPresentation').showModal();}};
-  $('presentPrev').onclick=()=>{presentIndex--;present();};
-  $('presentNext').onclick=()=>{presentIndex++;present();};
-  $('presentClose').onclick=()=>$('briefPresentation').close();
-  $('presentFull').onclick=async()=>{
-    try { if(document.fullscreenElement)await document.exitFullscreen(); else await $('briefPresentation').requestFullscreen(); }
-    catch { $('presentProgress').textContent+=' · 全画面は端末非対応'; }
+  $('scriptPresent').onclick=()=>{
+    if(!sections.length)return;
+    $('presentNotice').textContent='';
+    $('presentSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
+    presentation.showModal();
+    movePresentation(0);
   };
-  let size=1.25;
-  $('presentSize').onclick=()=>{size=size>=1.85?1.25:size+.3;$('briefPresentation').style.setProperty('--presentation-size',size+'rem');};
+  $('presentPrev').onclick=()=>movePresentation(presentIndex-1);
+  $('presentNext').onclick=()=>movePresentation(presentIndex+1);
+  $('presentSelect').onchange=()=>movePresentation(Number($('presentSelect').value));
+  presentation.addEventListener('keydown',event=>{
+    if(event.target.closest('select')||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    movePresentation(presentIndex+(event.key==='ArrowLeft'?-1:1));
+  });
+  $('presentClose').onclick=()=>presentation.close();
+  $('presentFull').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await presentation.requestFullscreen();
+      $('presentNotice').textContent='';
+    }catch{
+      $('presentNotice').textContent='ブラウザの全画面機能はこの端末で使えません。';
+    }
+  };
+  let size=0;
+  const fontSizes=['clamp(1.15rem,2.2vw,1.8rem)','clamp(1.35rem,2.65vw,2.2rem)','clamp(1.6rem,3vw,2.6rem)'];
+  $('presentSize').onclick=()=>{
+    size=(size+1)%fontSizes.length;
+    presentation.style.setProperty('--presentation-size',fontSizes[size]);
+    $('presentNotice').textContent='文字サイズ '+(size+1)+' / '+fontSizes.length;
+  };
   function drawTraffic(){
     trafficMap ??= makeMap('trafficMap');
     trafficMap?.map.invalidateSize();
@@ -384,7 +424,7 @@
   $('trafficAltitude').oninput=drawTraffic;
   document.querySelector('[data-tab="traffic"]').addEventListener('click',refreshTraffic);
   document.querySelector('[data-tab="briefing"]').addEventListener('click',()=>{
-    if(!plans)loadPlans();
+    if(trackerReady&&!plans)loadPlans();
     map?.map.invalidateSize();
   });
   document.addEventListener('shiori-draft',event=>{
@@ -419,10 +459,10 @@
       } else $(button.dataset.script).click();
     });
   }
-  if(location.hash==='#briefing'){
-    Obifre.getSession().then(session=>{
-      if(session.roles?.flight)document.querySelector('[data-tab="briefing"]').click();
-    }).catch(()=>{});
-  }
+  if(location.hash==='#live')document.querySelector('[data-tab="live"]').click();
+  document.addEventListener('assist-ready',()=>{
+    if(!$('briefing').hidden&&!plans)loadPlans();
+  });
+  if(trackerReady&&!$('briefing').hidden&&!plans)loadPlans();
   setInterval(()=>{if(!document.hidden&&!$('traffic').hidden)refreshTraffic();},60000);
 })();

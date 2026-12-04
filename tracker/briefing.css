@@ -103,3 +103,78 @@ main.tracker-main:has(#briefing:not([hidden])) .brief-intro { display:flex;flex-
   body:has(#briefing:not([hidden])) > nav.obifre-tabs > a.active { background:#ffda37!important;color:#10294b!important;border-left-color:#b88500!important; }
   body:has(#briefing:not([hidden])) > :is(header.obifre-common,main.tracker-main) { margin-left:max(106px,calc((100% - 1450px)/2))!important;margin-right:12px!important; }
 }
+
+/* Viewport-sized presenter with independent reading areas. */
+#briefPresentation {
+  position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;
+  border:0;border-radius:0;padding:0;background:#eef3fa;color:#102945;overflow:hidden;
+}
+.present-workspace {
+  width:min(100%,1500px);height:100%;margin:auto;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;
+}
+.present-top,.present-bottom {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;
+  border:1px solid #cdd9e9;border-radius:14px;background:#fff;padding:10px 12px;
+}
+.present-identity { display:flex;gap:8px;align-items:center;color:#133962; }
+.present-identity span { background:#ffd638;border-radius:6px;padding:.35rem .5rem;font-size:.8rem;font-weight:850; }
+.present-identity strong { letter-spacing:.08em;font-size:.9rem; }
+.present-picker { min-width:0; }
+.present-picker select { width:100%; }
+.present-tools { display:flex;gap:6px; }
+.present-label { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+.present-main { display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;min-height:0; }
+#presentScript,.present-reference {
+  margin:0;border:1px solid #cdd9e9;border-radius:16px;padding:clamp(14px,3vw,42px);
+  min-width:0;overflow:auto;overscroll-behavior:contain;white-space:normal;
+}
+#presentScript { background:linear-gradient(145deg,#102b48,#19446e);color:#f6faff;font-size:var(--presentation-size,clamp(1.15rem,2.2vw,1.8rem));line-height:1.65; }
+#presentScript h3 { color:white;font-size:1.32em;line-height:1.25;margin:0 0 .85em; }
+#presentScript div { white-space:pre-wrap;overflow-wrap:anywhere; }
+#presentScript .present-review { display:inline-block;background:#ffe270;color:#173451;border-radius:20px;padding:.15em .65em;font-size:.56em;font-weight:750;margin:0 0 1em; }
+.present-reference { background:#fff; }
+.present-reference h3 { color:#133962;margin:0 0 .7rem; }
+#presentEvidence { color:#243f60;margin:.65rem 0; }
+#presentMap .brief-map { height:clamp(130px,38vh,360px); }
+.present-step { text-align:center;font-variant-numeric:tabular-nums;color:#173556; }
+#presentMeter { display:block;width:min(100%,320px);height:.45rem;margin:.25rem auto 0;accent-color:#c59400; }
+#presentNext { background:#ffd638;border-color:#dbb41d;font-weight:750; }
+#presentNotice { margin:0;text-align:center;font-size:.8rem;color:#233e5c; }
+#presentNotice:empty { display:none; }
+@media (max-width:670px) {
+  .present-workspace { gap:7px;padding-inline:8px; }
+  .present-top,.present-bottom { padding:7px;gap:6px; }
+  .present-top { grid-template-columns:minmax(0,1fr) auto; }
+  .present-identity { grid-column:1/-1; }
+  .present-main { grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:7px; }
+  #presentScript,.present-reference { padding:12px; }
+  #presentFull { display:none; }
+}
+@media screen {
+  #briefing .brief-dashboard { gap:10px;padding:12px; }
+  #briefing .shiori-note { min-height:0; }
+  #briefing .shiori-art { max-height:205px;object-fit:contain; }
+  #briefing .brief-launchers > * { min-height:57px; }
+  #briefing .brief-script-board ol { max-height:131px; }
+  #briefing .brief-planbar { margin:.55rem 0;padding:.55rem; }
+  #briefStatus { margin:.3rem 0; }
+  #briefMapHome .brief-map { height:clamp(165px,28vh,280px); }
+}
+#shioriChat[open] { display:flex;flex-direction:column;gap:7px;margin:auto;padding:12px;width:min(96vw,740px);height:min(88dvh,740px);max-height:none; }
+#shioriChat .shiori-chat-head { display:flex;align-items:center;gap:8px; }
+#shioriChat .shiori-chat-head img { width:38px;height:38px;border-radius:9px; }
+#shioriChat .shiori-chat-head h2 { flex:1;background:none;margin:0;padding:0;font-size:1.2rem; }
+#shioriConversation { flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px;border-radius:10px;background:#e6eef9; }
+#shioriChat .shiori-greeting { margin:0 .35rem .5rem; }
+#shioriMessages article { margin:.5rem 0;border:0; }
+#shioriMessages .shiori-user { background:#d5e5f7;border-radius:10px;padding:.45rem .65rem;margin:0 0 .45rem;text-align:right; }
+.shiori-compose-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px; }
+#shioriChat .shiori-compose-row button { background:#ffd638;border-color:#dbb41d;font-weight:750; }
+.shiori-chat-options { display:flex;flex-wrap:wrap;gap:5px;margin-top:5px; }
+#shioriChat .shiori-optin { display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.8rem; }
+#shioriChat .shiori-optin input { width:auto; }
+#shioriChatStatus { margin:0;font-size:.85rem; }
+#shioriChatStatus:empty { display:none; }
+#shioriChat .shiori-suggestions { margin:0; }

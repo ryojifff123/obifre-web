@@ -6,12 +6,13 @@
   const dialog = $('shioriChat'), form = $('shioriAsk'), field = $('shioriQuestion');
   // Keep private results in the current page's memory. Do not persist them in shared device storage.
   const history=[];
-  let revision=0, busy=false;
+  let revision=0, busy=false, previousPublic="";
   const status = text => {$('shioriChatStatus').textContent=text;};
   function render() {
     $('shioriMessages').replaceChildren(...history.map(entry=>{
       const card=el('article');card.className='brief-card';
-      card.append(el('h3',entry.question),el('p',entry.text));
+      const question=el('p',entry.question);question.className='shiori-user';
+      card.append(question,el('p',entry.text));
       for(const source of entry.sources){
         const group=el('div');
         const url=new URL(source.link,location.href);
@@ -39,26 +40,38 @@
       card.append(controls);
       return card;
     }));
+    $('shioriConversation').scrollTop=$('shioriConversation').scrollHeight;
   }
   async function run(question,action) {
     if(busy||!question)return;
     const current=revision;
     busy=true;
     form.querySelectorAll('button').forEach(button=>button.disabled=true);
-    status(action==='answer'?'承認済みの公開資料を整理しています…':'OBIFRE内の資料を検索しています…');
+    status(action==='chat'?'SHIORIが応答を準備しています…':action==='answer'?'承認済みの公開資料を整理しています…':'OBIFRE内の資料を検索しています…');
     try{
-      const result=await api(action,{question});
+      const publicConsent=$('shioriPublic').checked;
+      let result;
+      if(action==='chat'&&/何ができ|なにができ|できること|自己紹介|あなたは誰|^(こんにちは|こんばんは|おはよう)(ございます)?[！!。 ]*$/u.test(question)){
+        result={text:'こんにちは、SHIORIです。確定済みNAV LOGや、チームのふりかえり、共有資料、保存台本を探せます。見つけた資料は台本にも追記できます。「釧路 NAV」などと入力して「内部資料を検索」を試してください。AI接続が有効なら、公開情報について「送信」で質問もできます。'};
+      }else if(action==='chat'&&!publicConsent){
+        result={text:'公開情報についてAIに質問する場合は、Groqへの送信を選んでください。訓練記録やチームの資料については「内部資料を検索」を使えます。'};
+      }else{
+        result=await api(action,action==='chat'?{question,publicConsent:true,previous:previousPublic}:{question});
+        if(action==='chat'&&current===revision)previousPublic=question;
+      }
       if(current!==revision)return;
       const sources=result.sources||[];
-      history.unshift({question,action,sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
-      history.splice(12);
+      history.push({question,action,sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
+      if(history.length>12)history.shift();
+      if(field.value.trim()===question)field.value='';
       render();status('');
     }catch(error){if(current===revision)status(error.message);}
     finally{busy=false;form.querySelectorAll('button').forEach(button=>button.disabled=false);}
   }
   $('shioriOpen').onclick=()=>dialog.showModal();
   $('shioriClose').onclick=()=>dialog.close();
-  $('shioriClear').onclick=()=>{revision++;history.length=0;field.value='';render();status('履歴を消去しました');};
+  $('shioriPublic').onchange=()=>{if(!$('shioriPublic').checked)previousPublic='';};
+  $('shioriClear').onclick=()=>{revision++;history.length=0;previousPublic='';field.value='';render();status('履歴を消去しました');};
   $('shioriBoard').onsubmit=async event=>{
     event.preventDefault();
     const code=$('shioriBoardCode');
@@ -66,7 +79,7 @@
     catch(error){status(error.message);}
     finally{code.value='';}
   };
-  form.onsubmit=event=>{event.preventDefault();run(field.value.trim(),event.submitter?.value||'search');};
+  form.onsubmit=event=>{event.preventDefault();run(field.value.trim(),event.submitter?.value||'chat');};
   for(const button of dialog.querySelectorAll('[data-question]')) button.onclick=()=>{field.value=button.dataset.question;field.focus();};
   $('shioriAdminStatus').onclick=async()=>{
     try{

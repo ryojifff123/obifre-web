@@ -12,6 +12,14 @@ function shiori_terms(string $q): array {
     return array_slice(array_values(array_unique(preg_split('/[\p{Z}\s、。！？?]+/u',trim($q),-1,PREG_SPLIT_NO_EMPTY)?:[])),0,8);
 }
 
+function shiori_public_message(mixed $value): string {
+    if(!is_string($value)||trim($value)===''||strlen($value)>800||preg_match(
+        '/https?:|[\w.+-]+@[\w.-]+|(?:[0-9][ .()\-]*){7,}|\bJA[0-9][A-Z0-9]{3,5}\b|(?:api.{0,4}key|token|password|パスワード|アクセスコード|住所|電話番号)/iu',
+        $value
+    )) obifre_json(['error'=>'公開情報だけで書き直してください。連絡先、機体登録記号、URL、認証情報は送れません'],422);
+    return trim($value);
+}
+
 function shiori_search(PDO $db,array $roles,array $terms): array {
     $found=[];
     $match=static function (string $value) use($terms): bool {
@@ -105,12 +113,22 @@ try {
         }
         obifre_json(['ok'=>true]);
     }
-    if(!in_array($action,['search','answer'],true))obifre_json(['error'=>'操作を確認してください'],404);
+    if(!in_array($action,['search','answer','chat'],true))obifre_json(['error'=>'操作を確認してください'],404);
     $question=$body->question??null;
     if(!is_string($question)||strlen($question)>800||!($terms=shiori_terms($question)))
         obifre_json(['error'=>'検索語を入力してください'],400);
     if($action==='search') obifre_json(['sources'=>shiori_search($db,$roles,$terms)]);
     $settings=obifre_config()['shiori_ai']??[];
+    if($action==='chat') {
+        if(($body->publicConsent??false)!==true)obifre_json(['error'=>'公開情報の外部送信を確認してください'],422);
+        if(($settings['enabled']??false)!==true||($settings['allow_public_chat']??false)!==true||empty($settings['key'])) {
+            obifre_json(['error'=>'自由会話のAI接続は未設定です。「内部資料を検索」は使えます'],503);
+        }
+        $messages=[];
+        if(isset($body->previous) && $body->previous!=='')$messages[]=shiori_public_message($body->previous);
+        $messages[]=shiori_public_message($question);
+        obifre_json([...shiori_ai_summary($db,$settings,[],$session,$messages),'sources'=>[]]);
+    }
     if(($settings['enabled']??false)!==true||empty($settings['key'])) obifre_json(['error'=>'AIは現在無効です。OBIFRE内の資料検索は使えます'],503);
 
     // Only manually approved public excerpts in private configuration. No raw question or internal search results leave OBIFRE.

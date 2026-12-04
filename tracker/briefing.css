@@ -90,20 +90,6 @@ main.tracker-main:has(#briefing:not([hidden])) > .obifre-tracker-intro > :is(h1,
 main.tracker-main:has(#briefing:not([hidden])) .brief-intro { display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline; }
 .brief-intro strong { font-size:clamp(1.55rem,4vw,2.65rem);font-style:italic;letter-spacing:.08em;line-height:1.08; }
 .brief-intro span { color:#e0efff;font-size:.9rem; }
-@media screen and (min-width:1280px) {
-  body:has(#briefing:not([hidden])) > nav.obifre-tabs {
-    inset:0 auto 0 0!important;width:94px!important;height:100dvh!important;
-    flex-direction:column!important;justify-content:flex-start!important;padding:12px 0!important;
-    border:none!important;overflow:auto!important;background:#102f50!important;
-  }
-  body:has(#briefing:not([hidden])) > nav.obifre-tabs > a {
-    flex:0 0 59px!important;width:100%!important;min-width:0!important;color:#fff!important;
-    border-top:0!important;border-left:3px solid transparent!important;box-sizing:border-box!important;
-  }
-  body:has(#briefing:not([hidden])) > nav.obifre-tabs > a.active { background:#ffda37!important;color:#10294b!important;border-left-color:#b88500!important; }
-  body:has(#briefing:not([hidden])) > :is(header.obifre-common,main.tracker-main) { margin-left:max(106px,calc((100% - 1450px)/2))!important;margin-right:12px!important; }
-}
-
 /* Viewport-sized presenter with independent reading areas. */
 #briefPresentation {
   position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;

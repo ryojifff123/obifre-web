@@ -1,10 +1,18 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/session.php';
-require_once __DIR__.'/assist-errors.php';
-require_once __DIR__.'/shiori-provider.php';
-require_once __DIR__.'/shiori-memory.php';
-require_once __DIR__.'/memory-search.php';
+$shioriFiles=['assist-errors.php','shiori-provider.php','shiori-memory.php','memory-search.php'];
+foreach($shioriFiles as $file){
+    if(!is_readable(__DIR__.'/'.$file)){
+        obifre_json(['error'=>'SHIORIのAPIファイルが不足しています。配布ZIPのapiフォルダ内のファイルを配置してください。'],503);
+    }
+}
+try {
+    foreach($shioriFiles as $file)require_once __DIR__.'/'.$file;
+} catch(Throwable $error) {
+    error_log('SHIORI startup failed: '.$file.' '.get_class($error).' '.$error->getCode());
+    obifre_json(['error'=>'SHIORIのAPIを読み込めません。ConoHaのPHPエラーログを確認してください。'],503);
+}
 
 function shiori_excerpt(string $value,int $limit=420): string {
     preg_match('/^.{0,'.$limit.'}/us',$value,$match);

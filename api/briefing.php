@@ -66,8 +66,10 @@ try {
         obifre_json(['station'=>$station, 'kind'=>$kind, 'source'=>'https://aviationweather.gov/', ...briefing_weather($station,$kind)]);
     }
     if ($method === 'GET' && $action === 'traffic') {
-        $radius = obifre_config()['briefing_traffic_radius_km'] ?? 0;
-        if (!is_int($radius) || $radius < 1 || $radius > 600) obifre_json(['enabled'=>false]);
+        $config=obifre_config();
+        if (empty($config['flyitaly_api_key'])) obifre_json(['enabled'=>false,'reason'=>'provider_unconfigured']);
+        $radius = $config['briefing_traffic_radius_km'] ?? 250;
+        if (!is_int($radius) || $radius < 1 || $radius > 600) obifre_json(['enabled'=>false,'reason'=>'radius_disabled']);
         $entry = briefing_cache('traffic|'.$radius,60,static function () use ($radius): array {
             $response = tracker_fetch('lat/43.35/lon/142.8/dist/'.$radius);
             if (!is_array($response['ac'] ?? null) || !array_is_list($response['ac'])) throw new RuntimeException('Invalid traffic');

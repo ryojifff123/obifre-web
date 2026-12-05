@@ -1,5 +1,13 @@
 (() => {
   'use strict';
+  const sharedTabStyle = document.createElement('style');
+  sharedTabStyle.textContent = `
+    html body main > nav:has(> button[data-tab="briefing"]) {display:flex!important;flex-wrap:wrap!important;gap:6px!important;background:#123653!important;padding:6px 8px!important;border-radius:10px!important;box-sizing:border-box!important;}
+    html body main > nav:has(> button[data-tab="briefing"]) > button[data-tab] {background:#21486b!important;color:#f4f8ff!important;border:1px solid #58789a!important;border-radius:8px!important;}
+    html body main > nav:has(> button[data-tab="briefing"]) > button[data-tab].active {background:#ffda37!important;color:#132f50!important;border-color:#e6b715!important;}
+  `;
+  document.head.append(sharedTabStyle);
+
   const $ = id => document.getElementById(id);
   const node = (tag, text) => Object.assign(document.createElement(tag), {textContent: text ?? ''});
   const api = (action, query = {}, body) => Obifre.request(
@@ -29,6 +37,7 @@
   let plan, plans, map, weather = [], sections = [], editorIndex = 0, weatherGeneration = 0, presentIndex = 0;
   let trafficMap, trafficData, trafficBusy = false;
   const trails = new Map();
+  const message = text => { $('shioriMessage').textContent = text; };
   const status = text => { ($('briefDetails').open ? $('briefEditorStatus') : $('briefStatus')).textContent = text; };
   const legsOf = p => Array.isArray(p?.legs) ? p.legs : [];
   const plannedMinutes = p => {
@@ -51,36 +60,51 @@
     ].join('\n')).join('\n');
   }).join('\n\n');
   const template = (key, title, text, evidence = '') => ({key,title,text,evidence,manual:false,reviewed:false});
-  function generate() {
-    const route = names(plan).join(' → ') || '要確認';
-    const routeEvidence = legsOf(plan).map(leg =>
-      required(leg.from?.name) + ' → ' + required(leg.to?.name) + ' · ' + required(altitude(leg.altitudeRaw)) + ' ft').join('\n');
-    const planEvidence = '確定NAV LOG · ' + plan.training_date + ' · 同期 ' + jst(plan.synced_at);
-    const currentWeather = reportText().slice(0,2400);
-    const noted = $('briefNotam').value.trim();
-    const snapshot = trafficData?.ok && Date.now()/1000-trafficData.checked <= 120
-      ? 'FlyItalyADSB · ' + jst(trafficData.checked) + ' · エリア内の受信 ' + trafficData.data.length + '件（観測のみ）'
-      : '現在の交通情報は要確認です。';
-    return [
-      template('purpose','訓練目的','今回の訓練目的を説明します。具体的な到達目標は要確認です。',planEvidence),
-      template('plan','飛行計画','訓練日は' + plan.training_date + '、使用機体は' + required(plan.aircraft) + 'です。予定時刻は日本時間で' + required(plan.start_time?.slice(0,5)) + 'から' + required(plan.end_time?.slice(0,5)) + 'です。',planEvidence),
-      template('route','経路および計画高度','計画経路は' + route + 'です。各レグの計画高度は下記のNAV LOG資料で確認します。',routeEvidence || '要確認'),
-      template('weather','気象状況','METARとTAFの原文、観測・発表時刻、予報の有効期間を確認します。SIGMETと飛行予定時刻の気象は要確認です。',currentWeather || '要確認：気象資料未取得'),
-      template('airport','空港情報','滑走路、標高、使用周波数は最新の公式AIPで確認します。','最新の公式航空情報で要確認'),
-      template('traffic','航空交通状況','観測できた交通の範囲を確認します。計画時刻の状況は要確認です。',snapshot),
-      template('approach','公示進入経路・空域','進入方式、空域、公示経路は最新の公式チャートで確認します。','最新の公式航空情報で要確認'),
-      template('notam','NOTAM',noted ? '確認したNOTAMを原文と有効期間に照らして説明します。' : '関連するNOTAMは要確認です。',noted.slice(0,2400) || '最新の公式航空情報で要確認'),
-      template('fuel','機体性能・燃料計画','当日の機体条件に基づく性能と燃料計画は要確認です。'),
-      template('contingency','不測事態への対応','想定する不測事態と対応方針を確認します。具体的な対応は要確認です。'),
-      template('notes','注意事項','当日の注意事項と班内の確認事項を共有します。具体的な内容は要確認です。'),
-      template('final','最終確認事項','未確認の資料と確認担当を整理します。正式なブリーフィング前に公式情報を確認します。')
-    ];
+  // Keep the route map stretched to the profile card, without changing presentation mode.
+  const routeStyle = document.createElement('style');
+  routeStyle.textContent = `
+    #briefing .brief-route-card {display:flex!important;flex-direction:column!important;align-self:stretch!important;min-height:0!important;}
+    #briefing .brief-route-card > h3 {flex:0 0 auto!important;}
+    #briefing #briefMapHome:not([hidden]) {display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:240px!important;}
+    html body #briefing #briefMapHome #briefMap.brief-map {flex:1 1 auto!important;height:auto!important;min-height:240px!important;max-height:none!important;width:100%!important;}
+    #briefing .brief-profile-caption {display:none!important;}
+    #briefProfile .profile-safety {color:#d6e7f9!important;font-size:.72rem!important;margin:0!important;}
+  `;
+  document.head.append(routeStyle);
+  // Independent expanded views; keep the original DOM and Leaflet instance.
+  const expandStyle = document.createElement('style');
+  expandStyle.textContent = `
+    .brief-expand-button{margin-left:auto;display:inline-flex;align-items:center;gap:.35em;width:auto!important;padding:6px 10px!important;font:600 12px system-ui;color:white!important;background:#244c70!important;border:1px solid #7897b5!important;border-radius:6px;cursor:pointer;}
+    .brief-expand-heading{display:flex!important;align-items:center;gap:8px;}
+    html body .brief-expanded-card{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;border-radius:0!important;padding:12px!important;display:flex!important;flex-direction:column!important;overflow:auto!important;background:#15334c!important;}
+    html body .brief-expanded-card #briefMapHome{flex:1 1 0!important;min-height:0!important;}
+    html body .brief-expanded-card #briefMap{height:100%!important;min-height:0!important;}
+    html body .brief-expanded-card #briefProfile{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;}
+    html body .brief-expanded-card #briefProfile svg{width:100%!important;height:100%!important;min-height:0!important;flex:1 1 0!important;aspect-ratio:auto!important;}
+    html body .brief-expanded-card #briefProfile .profile-safety{flex:0 0 auto!important;}
+  `;
+  document.head.append(expandStyle);
+  let expanded = null;
+  function resizeExpandedMap(){requestAnimationFrame(()=>{if(!map)return;map.map.invalidateSize({pan:false});const pts=legsOf(plan).flatMap(l=>[l.from,l.to]).filter(valid).map(p=>[p.lat,p.lon]);if(pts.length)map.map.fitBounds(pts,{padding:[24,24],maxZoom:11});});}
+  function closeExpanded(){if(!expanded)return;const {card,button,overflow}=expanded;expanded=null;card.classList.remove('brief-expanded-card');button.textContent='⛶ 全画面';button.setAttribute('aria-expanded','false');document.body.style.overflow=overflow;resizeExpandedMap();button.focus();}
+  function installExpandedViews(){
+    for(const id of ['briefMapHome','briefProfile']){
+      const root=$(id);if(!root)continue;
+      let card=root.parentElement;while(card && !card.querySelector('h3'))card=card.parentElement;
+      if(!card||card.dataset.expandReady)continue;
+      const heading=card.querySelector('h3');card.dataset.expandReady='1';heading.classList.add('brief-expand-heading');
+      const button=node('button','⛶ 全画面');button.type='button';button.className='brief-expand-button';button.setAttribute('aria-expanded','false');heading.append(button);
+      button.addEventListener('click',()=>{if(expanded?.card===card){closeExpanded();return;}closeExpanded();expanded={card,button,overflow:document.body.style.overflow};document.body.style.overflow='hidden';card.classList.add('brief-expanded-card');button.textContent='× 閉じる';button.setAttribute('aria-expanded','true');resizeExpandedMap();});
+    }
   }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){e.preventDefault();closeExpanded();}});
+  installExpandedViews();
   function drawRoute() {
+    installExpandedViews();
     if (!map) {
       map = makeMap('briefMap');
       if (map && window.ResizeObserver) {
-        new ResizeObserver(()=>map.map.invalidateSize({pan:false})).observe($('briefMap'));
+        new ResizeObserver(()=>{map.map.invalidateSize({pan:false}); const points=legsOf(plan).flatMap(l=>[l.from,l.to]).filter(valid).map(p=>[p.lat,p.lon]); if(points.length && ! $('briefPresentation').open) map.map.fitBounds(points,{padding:[18,18],maxZoom:11});}).observe($('briefMap'));
       }
     }
     map?.layer.clearLayers();
@@ -114,38 +138,78 @@
       root.textContent = '計画座標・高度が不足しています（要確認）';
       return;
     }
-    const lo = Math.min(0,...known.map(item => item.alt));
-    const hi = Math.max(1000,...known.map(item => item.alt));
+    const last = intervals.at(-1);
+    // Same automatic NAVLOG reference model as flight.html; time mapped to distance within each leg.
+    const profiles = [], markers = [], warnings = [];
+    for (const item of intervals) {
+      const leg = legs[item.index], details = Array.isArray(leg.details) ? leg.details : [];
+      const end = details.find(d => d.point === leg.to?.name);
+      const mark = details.find(d => ['RCA','EOC'].includes(d.marker) || ['RCA','EOC'].includes(d.point));
+      const from = item.alt, to = altitude(end?.altitudeRaw), ete = altitude(leg.ete);
+      if (from === null || to === null || ete === null || ete <= 0) { warnings.push('区間高度・ETE不足'); continue; }
+      const marker = mark?.marker || mark?.point, mt = altitude(mark?.ete);
+      const validMarker = mt !== null && mt > 0 && mt < ete;
+      const d = t => item.start + (item.end-item.start)*t/ete;
+      const add = (a,h0,b,h1) => { if (b>a) profiles.push({a:d(a),b:d(b),h0,h1}); };
+      // Mirror flight.html automatic NAVLOG model, including its endpoint PA semantics.
+      const duration = Math.abs(to-from)/500;
+      let begin=0, finish=Math.min(ete,duration);
+      if (marker === 'RCA' && validMarker) {
+        const pa = altitude(mark?.altitudeRaw);
+        const target = pa ?? to;
+        add(0,from,mt,target);
+        if (target === to) add(mt,target,ete,target);
+        else { const stop=Math.min(ete,mt+Math.abs(to-target)/500); add(mt,target,stop,to); add(stop,to,ete,to); }
+        markers.push({d:d(mt),name:marker,alt:target,estimated:pa===null});
+        if(pa===null) warnings.push('RCA行のPA未記録：区間終了PAを使用');
+        if(Math.abs(target-from)/500>mt) warnings.push('500 ft/minでは時間不足');
+        continue;
+      }
+      else if (marker === 'EOC' && validMarker) { begin=mt; finish=Math.min(ete,begin+duration); }
+      else if (leg.phase === 'APPROACH') { begin=Math.max(0,ete-duration); finish=ete; }
+      if (marker && !validMarker) warnings.push('マーカーETE不正');
+      add(0,from,begin,from); add(begin,from,finish,to); add(finish,to,ete,to);
+      if (duration>finish-begin+1e-6) warnings.push('500 ft/minでは時間不足');
+      if (validMarker && marker) markers.push({d:d(mt),name:marker,alt:marker === "RCA" ? to : from});
+    }
+    if (!profiles.length) { root.textContent='NAV LOGの区間終了高度・ETEが不足しています。再同期してください。'; return; }
+    const heights = profiles.flatMap(p=>[p.h0,p.h1]);
+    const lo = Math.min(0,...heights), hi = Math.max(1000,...heights);
     const svg = (name, attrs) => {
       const el = document.createElementNS('http://www.w3.org/2000/svg',name);
       Object.entries(attrs).forEach(([key,value]) => el.setAttribute(key,value));
       return el;
     };
-    const plot = svg('svg',{viewBox:'0 0 420 150',class:'brief-profile',role:'group','aria-label':'レグ別計画高度'});
-    const x = d => 48 + 356*d/distance;
-    const y = ft => 118 - 92*(ft-lo)/(hi-lo);
+    const plot = svg('svg',{viewBox:'0 0 460 242',class:'brief-profile',role:'group','aria-label':'レグ別計画高度'});
+    const x = d => 43 + 402*d/distance;
+    const y = ft => 190 - 160*(ft-lo)/(hi-lo);
     for (const ft of new Set([lo,Math.round((lo+hi)/2),hi])) {
-      plot.append(svg('line',{x1:48,x2:404,y1:y(ft),y2:y(ft),stroke:'#7290b5'}));
+      plot.append(svg('line',{x1:43,x2:445,y1:y(ft),y2:y(ft),stroke:'#7290b5'}));
       const t=svg('text',{x:3,y:y(ft)+4,fill:'#fff','font-size':11}); t.textContent=ft+' ft'; plot.append(t);
     }
-    for (let i=1;i<known.length;i++) {
-      const previous=known[i-1], next=known[i];
-      if (next.index!==previous.index+1 || Math.abs(previous.to.lat-next.from.lat)>0.00001 ||
-          Math.abs(previous.to.lon-next.from.lon)>0.00001) continue;
-      plot.append(svg('line',{class:'brief-profile-joint',x1:x(next.start),x2:x(next.start),
-        y1:y(previous.alt),y2:y(next.alt),stroke:'#ffd539','stroke-width':3}));
+    for (const p of profiles) {
+      plot.append(svg('line',{x1:x(p.a),x2:x(p.b),y1:y(p.h0),y2:y(p.h1),stroke:'#ffd539','stroke-width':3}));
     }
-    for (const item of known) {
-      const line=svg('line',{x1:x(item.start),x2:x(item.end),y1:y(item.alt),y2:y(item.alt),stroke:'#ffd539','stroke-width':7,tabindex:0,'aria-label':item.label+' '+item.alt+' ft'});
-      const select = () => { item.line.openTooltip(); map.map.panInsideBounds(item.line.getBounds()); };
-      line.addEventListener('focus',select);
-      line.addEventListener('click',select);
-      item.line.on('click',()=>line.focus());
-      plot.append(line);
+    for (const m of markers) {
+      plot.append(svg('line',{x1:x(m.d),x2:x(m.d),y1:25,y2:190,stroke:'#d6e7f9','stroke-dasharray':'3 4'}));
+      const t=svg('text',{x:x(m.d),y:18,fill:'#fff','font-size':10,'text-anchor':'middle'}); t.textContent=m.name+" "+m.alt+" ft"; plot.append(t);
     }
-    const total=svg('text',{x:48,y:142,fill:'#fff','font-size':12});
-    total.textContent=(intervals.length === legs.length ? '計画経路 ' : '座標取得済み区間のみ ') + distance.toFixed(1) + ' NM';
-    plot.append(total); root.append(plot);
+    const points=intervals.map(item=>({d:item.start,name:item.from.name}));points.push({d:last.end,name:last.to.name});
+    points.forEach((point,i)=>{
+      const px=x(point.d);
+      plot.insertBefore(svg('line',{x1:px,x2:px,y1:30,y2:190,stroke:'#7290b5','stroke-dasharray':'2 4',opacity:.45}),plot.firstChild);
+      const anchor=i===0?'start':i===points.length-1?'end':i===points.length-2?'end':'middle';
+      const t=svg('text',{x:px,y:205,fill:'#fff','font-size':8,'text-anchor':anchor});
+      t.textContent=String(point.name||'').replace(/\s*\([^)]*\)/g,'');plot.append(t);
+      const tick=svg('text',{x:px,y:220,fill:'#d6e7f9','font-size':7,'text-anchor':anchor});tick.textContent=point.d.toFixed(1);plot.append(tick);
+    });
+    const unit=svg('text',{x:445,y:235,fill:'#d6e7f9','font-size':8,'text-anchor':'end'});unit.textContent='累積距離 (NM)';plot.append(unit);
+    plot.style.setProperty('width','100%','important'); plot.style.setProperty('height','auto','important'); plot.style.setProperty('aspect-ratio','460 / 242','important'); plot.style.setProperty('flex','0 0 auto','important'); plot.style.setProperty('max-height','none','important'); plot.style.setProperty('max-width','none','important'); root.style.setProperty('height','auto','important'); root.style.setProperty('overflow','visible','important'); root.append(plot);
+    const note = node('small', '実飛行には使用不可');
+    note.className = 'profile-safety';
+    note.title = warnings.join(' / ');
+    root.append(note);
+    requestAnimationFrame(()=>{if(map && bounds.length && !$('briefPresentation').open){map.map.invalidateSize({pan:false});map.map.fitBounds(bounds,{padding:[24,24],maxZoom:11});}});
   }
   async function loadWeather() {
     if (!plan) return;
@@ -155,8 +219,10 @@
     $('briefWeatherData').textContent = '気象資料を取得中…';
     if (!targets.length) {
       $('briefWeatherData').textContent = '経路上のICAO空港コードを確認できません';
+      message('経路上のICAO空港コードを確認できませんでした。公式資料で確認してくださいね。');
       return;
     }
+    message('飛行計画に関連する気象資料を確認しています。');
     const queue = targets.flatMap(station => ['metar','taf'].map(kind => ({station,kind})));
     const results = [];
     for (let i=0;i<queue.length;i+=2) {
@@ -181,9 +247,9 @@
       }
       weatherPanel.append(group);
     }
-    const details = node('details');
-    details.append(node('summary','原文・発表時刻・出典'),node('pre',reportText()));
-    weatherPanel.append(details);
+    const missing = results.some(item => !item.ok || !item.data?.length);
+    message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
+      : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
   let plansLoaded = false, materials;
   async function loadPlans() {
@@ -256,9 +322,38 @@
   };
   $('briefWeather').onclick = loadWeather;
   const editor=$('briefDetails');
+  function localBriefing(material){
+    const points=names(plan);
+    const when=[plan.start_time?.slice(0,5),plan.end_time?.slice(0,5)].filter(Boolean).join('から');
+    const minutes=plannedMinutes(plan);
+    const route=legsOf(plan).map(leg=>{
+      const level=altitude(leg.altitudeRaw);
+      return required(leg.from?.name)+'から'+required(leg.to?.name)+(level===null?'、計画高度は要確認':'、計画高度は'+level+'フィート');
+    });
+    const source='確定NAV LOG · '+plan.training_date+' · '+required(plan.aircraft);
+    const weatherSources=reportText();
+    const result=[
+      template('plan','飛行計画',[
+        plan.training_date+'の飛行計画を確認します。',
+        '使用機体は'+required(plan.aircraft)+'です。',
+        when?'予定時刻は日本時間の'+when+'です。':'予定時刻は別途確認してください。',
+        minutes!==null?'計画所要時間は'+minutes+'分です。':''
+      ].join(' '),source),
+      template('route','経路と計画高度',route.length?route.join('。')+'。':'経路と計画高度はNAV LOGで確認してください。',points.join(' → ')||source)
+    ];
+    if(material?.hits?.length){
+      result.push(template('library','帯フレ[X]の確認箇所',
+        material.hits.slice(0,2).map(hit=>'第'+hit.page+'ページ。'+hit.text).join('。'),
+        material.title+' · '+material.hits.slice(0,2).map(hit=>'p.'+hit.page).join(' / ')));
+    }
+    result.push(template('weather','気象と出発前の確認',
+      '飛行予定時刻に対応するMETAR・TAFと、NOTAMを確認してください。取得済みの気象資料は根拠欄に表示します。',
+      weatherSources||'気象資料は要確認'));
+    return result;
+  }
   function ensureScript(){
     if(!plan){$('briefPlan').focus();status('先に確定済み NAV LOGを選択してください');return false;}
-    if(!sections.length)sections=generate();
+    if(!sections.length)sections=localBriefing();
     return true;
   }
   function openEditor(index=0, focusNotam=false){
@@ -309,146 +404,87 @@
   $('scriptClose').onclick=()=>editor.close();
   $('scriptPrint').onclick=async()=>{
     if(!ensureScript())return;
-    const button=$('scriptPrint');
-    button.disabled=true;
-    drawScript();
     try{
-      await window.ObifreBriefingPDF.download({
-        filename:'OBIFRE-briefing-'+plan.training_date+'.pdf',
-        subtitle:$('briefSummary').textContent+'  /  '+$('briefPlanMeta').textContent,
-        items:sections
-      });
-      status('PDFを作成しました');
+      await window.ObifreBriefingPDF.download({filename:'OBIFRE-briefing-'+plan.training_date+'.pdf',subtitle:$('briefSummary').textContent,items:sections});
     }catch(error){status('PDFを出力できませんでした：'+error.message);}
-    finally{button.disabled=false;}
   };
   const presentation=$('briefPresentation');
+  const speechButton=$('presentSpeech');
+  for (const id of ['presentSelect','presentPrev','presentNext','presentProgress','presentMeter','presentFull','presentSize']) { const el=$(id); if(el) el.remove(); }
+  presentation.querySelectorAll('.present-picker,.present-bottom').forEach(el=>el.remove());
+  presentation.dataset.layout='continuous-v3';
+  let speaking=false, paused=false, utterance=null, presentationRun=0;
+  const transcript=$('presentScript');
+  const portrait=node('div'); portrait.className='shiori-presenter';
+  const originalArt=document.querySelector('.shiori-art');
+  if(originalArt){const art=originalArt.cloneNode(true);art.removeAttribute('id');art.hidden=false;portrait.append(art);}
+  const identity=node('div');identity.append(node('strong','SHIORI'),node('p','OBIFRE Personal Flight Assistant'));portrait.append(identity);
+  transcript.before(portrait);
+  function renderTranscript(){
+    transcript.replaceChildren(...sections.map((item,index)=>{
+      const part=node('section');part.className='shiori-transcript-part';part.dataset.index=index;
+      part.append(node('h3',item.title),node('p',item.text));return part;
+    }));
+  }
   function present(){
-    const item=sections[presentIndex];
-    if(!item)return;
-    const showMap=['plan','route'].includes(item.key);
+    const item=sections[presentIndex];if(!item)return;
+    const showMap=['plan','route','ai'].includes(item.key);
     $('presentMap').hidden=!showMap;
     $(showMap?'presentMap':'briefMapHome').append($('briefMap'));
-    requestAnimationFrame(()=>map?.map.invalidateSize());
+    requestAnimationFrame(()=>{if(map&&showMap){map.map.invalidateSize();const points=legsOf(plan).flatMap(l=>[l.from,l.to]).filter(valid).map(p=>[p.lat,p.lon]);if(points.length)map.map.fitBounds(points,{padding:[25,25],maxZoom:11});}});
     $('presentEvidence').textContent=item.evidence||'根拠は要確認です。';
-    const label=node('p',item.reviewed?'確認済み':'要確認');
-    label.className='present-review';
-    $('presentScript').replaceChildren(label,node('h3',item.title),node('div',item.text));
-    $('presentProgress').textContent=(presentIndex+1)+' / '+sections.length;
-    $('presentMeter').max=sections.length;
-    $('presentMeter').value=presentIndex+1;
-    $('presentSelect').value=String(presentIndex);
-    $('presentPrev').disabled=presentIndex===0;
-    $('presentNext').disabled=presentIndex===sections.length-1;
-    $('presentScript').scrollTop=0;
-    presentation.querySelector('.present-reference').scrollTop=0;
+    for(const part of transcript.children)part.classList.toggle('is-speaking',Number(part.dataset.index)===presentIndex);
+    const active=transcript.children[presentIndex];if(active&&speaking)transcript.scrollTop=active.offsetTop-transcript.offsetTop;
   }
-  function movePresentation(index){
-    if(index<0||index>=sections.length)return;
-    presentIndex=index;
-    present();
-  }
-  presentation.addEventListener('close',()=>{
-    $('briefMapHome').append($('briefMap'));
-    map?.map.invalidateSize();
-    if(document.fullscreenElement===presentation)document.exitFullscreen().catch(()=>{});
-  });
-  let speaking=false, utterance, presentationRun=0;
-  const speechButton=$('presentSpeech');
-  function stopSpeech(){
-    speaking=false;
-    utterance=null;
-    window.speechSynthesis?.cancel();
-    speechButton.textContent='読み上げ';
-  }
+  function stopSpeech(){speaking=false;paused=false;utterance=null;window.speechSynthesis?.cancel();speechButton.textContent='発表を聞く';}
   function readCurrent(){
     const synthesis=window.speechSynthesis;
-    const voice=synthesis?.getVoices().find(item=>item.localService&&item.lang.toLowerCase().startsWith('ja'));
-    if(!voice||!window.SpeechSynthesisUtterance){
-      $('presentNotice').textContent='端末の日本語音声が利用できません。台本は画面で読めます。';
-      return;
-    }
-    stopSpeech();
-    speaking=true;
-    speechButton.textContent='読み上げ停止';
-    $('presentNotice').textContent='';
-    const item=sections[presentIndex];
-    const next=new SpeechSynthesisUtterance(item.title+'。'+item.text);
-    utterance=next;
-    next.voice=voice;
-    next.lang='ja-JP';
-    next.rate=.94;
-    next.onend=()=>{
-      if(utterance!==next||!speaking||!presentation.open)return;
-      if(presentIndex+1===sections.length){stopSpeech();return;}
-      movePresentation(presentIndex+1);
-      readCurrent();
-    };
-    next.onerror=()=>{
-      if(utterance!==next)return;
-      stopSpeech();
-      $('presentNotice').textContent='読み上げを開始できませんでした。読み上げボタンでもう一度試せます。';
-    };
+    const voice=synthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith('ja'));
+    if(!voice||!window.SpeechSynthesisUtterance){stopSpeech();$('presentNotice').textContent='端末の日本語音声が利用できません。全文を表示しています。';return;}
+    speaking=true;paused=false;speechButton.textContent='一時停止';$('presentNotice').textContent='詩織が発表しています';present();
+    const item=sections[presentIndex];const next=new SpeechSynthesisUtterance(item.title+'。'+item.text);utterance=next;next.voice=voice;next.lang='ja-JP';next.rate=.94;
+    next.onend=()=>{if(utterance!==next||!speaking||!presentation.open)return;if(++presentIndex>=sections.length){stopSpeech();presentIndex=0;$('presentNotice').textContent='発表が終了しました';return;}readCurrent();};
+    next.onerror=()=>{if(utterance!==next)return;stopSpeech();$('presentNotice').textContent='音声を再生できませんでした。全文を確認できます。';};
     synthesis.speak(next);
   }
-  speechButton.onclick=()=>speaking?stopSpeech():readCurrent();
-  function choosePresentation(index){stopSpeech();movePresentation(index);}
-  presentation.addEventListener('close',()=>{presentationRun++;stopSpeech();});
+  speechButton.onclick=()=>{if(!sections.length)return;const synthesis=window.speechSynthesis;if(speaking){if(paused){synthesis.resume();paused=false;speechButton.textContent='一時停止';$('presentNotice').textContent='詩織が発表しています';}else{synthesis.pause();paused=true;speechButton.textContent='再開';$('presentNotice').textContent='一時停止中';}}else readCurrent();};
+  presentation.addEventListener('close',()=>{presentationRun++;speechButton.disabled=false;stopSpeech();$('briefMapHome').append($('briefMap'));map?.map.invalidateSize();});
+  let playbackRequested=false;
+  speechButton.addEventListener('click',()=>{playbackRequested=true;});
   $('scriptPresent').onclick=async()=>{
-    if(!plan){ensureScript();return;}
-    const run=++presentationRun;
-    const selected=plan;
     if(!ensureScript())return;
-    // Open immediately. The local textbook search may take a few seconds on first use.
+    const run=++presentationRun, selected=plan;
+    presentIndex=0;playbackRequested=false;
+    speechButton.disabled=false;
+    renderTranscript();
     presentation.showModal();
-    function updatePresentation(){
-      $('presentSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
-      movePresentation(0);
-    }
-    updatePresentation();
-    $('presentNotice').textContent='帯フレ[X]の関連箇所を確認中…';
+    present();
+    $('presentNotice').textContent='';
+    if(sections.some(section=>section.manual||section.key==='ai'))return;
+    const isCurrent=()=>run===presentationRun&&selected===plan&&presentation.open&&!playbackRequested;
     let timer;
-    const material=await Promise.race([
-      materials,
-      new Promise(resolve=>{timer=setTimeout(()=>resolve(null),12000);})
-    ]).finally(()=>clearTimeout(timer));
-    if(run!==presentationRun||selected!==plan||!presentation.open)return;
-    if(material?.hits.length&&!sections.some(item=>item.key==='library')){
-      const excerpt=material.hits.map(hit=>'第'+hit.page+'ページの確認箇所。「'+hit.text+'」').join(' ');
-      sections.splice(1,0,template('library','帯フレ[X]の確認ポイント',excerpt,
-        material.title+' · '+material.hits.map(hit=>'p.'+hit.page).join(' / ')+'\n'+material.url));
-      drawScript();
-      updatePresentation();
-    }
-    $('presentNotice').textContent=material?.hits.length?'':'帯フレ[X]の関連本文を確認できませんでした。';
-    if(!speaking)readCurrent();
-  };
-  $('presentPrev').onclick=()=>choosePresentation(presentIndex-1);
-  $('presentNext').onclick=()=>choosePresentation(presentIndex+1);
-  $('presentSelect').onchange=()=>choosePresentation(Number($('presentSelect').value));
-  presentation.addEventListener('keydown',event=>{
-    if(event.target.closest('select')||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
-    event.preventDefault();
-    choosePresentation(presentIndex+(event.key==='ArrowLeft'?-1:1));
-  });
-  $('presentClose').onclick=()=>presentation.close();
-  $('presentFull').onclick=async()=>{
-    try{
-      if(document.fullscreenElement)await document.exitFullscreen();
-      else await presentation.requestFullscreen();
-      $('presentNotice').textContent='';
+    const localMaterial=await Promise.race([
+      materials,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),2500);})
+    ]).catch(()=>null).finally(()=>clearTimeout(timer));
+    if(!isCurrent())return;
+    sections=localBriefing(localMaterial);
+    renderTranscript();
+    present();
+    try {
+      const points=names(selected).filter(name=>name!=='要確認').slice(0,8).join(' ');
+      const result=await Obifre.request('shiori.php?action=briefing','POST',{
+        question:'帯フレ[X] '+points,planId:selected.source_id
+      });
+      if(!isCurrent()||typeof result.text!=='string'||!result.text.trim())return;
+      sections=[template('ai','詩織のブリーフィング',result.text.replace(/\*\*|^#{1,6}\s+/gm,''),
+        (result.sources||[]).map(source=>source.title+(source.page?' · p.'+source.page:'')).join('\n')||'確定NAV LOG')];
+      renderTranscript();
+      present();
     }catch{
-      $('presentNotice').textContent='ブラウザの全画面機能はこの端末で使えません。';
+      // The local NAV LOG script is already displayed and available for playback.
     }
   };
-  let size=0;
-  const fontSizes=['clamp(1.15rem,2.2vw,1.8rem)','clamp(1.35rem,2.65vw,2.2rem)','clamp(1.6rem,3vw,2.6rem)'];
-  $('presentSize').onclick=()=>{
-    size=(size+1)%fontSizes.length;
-    presentation.style.setProperty('--presentation-size',fontSizes[size]);
-    $('presentNotice').textContent='文字サイズ '+(size+1)+' / '+fontSizes.length;
-  };
+  $('presentClose').onclick=()=>presentation.close();
   function drawTraffic(){
     trafficMap ??= makeMap('trafficMap');
     trafficMap?.map.invalidateSize();
@@ -493,8 +529,8 @@
           trails.set(row.hex,trail);
         });
       }
-      $('trafficStatus').textContent= !trafficData.enabled ? '契約範囲を確認後、テスト環境で有効化できます。'
-        : (trafficData.ok ? '取得 '+jst(trafficData.checked)+' · 半径 '+trafficData.radiusKm+' km' : '取得に失敗しました（要確認）');
+      $('trafficStatus').textContent= !trafficData.enabled ? trafficData.reason==='provider_unconfigured' ? 'FlyItalyのAPIキーが未設定です。' : '航空交通の取得が無効です。'
+        : (trafficData.ok ? '取得 '+jst(trafficData.checked)+' · 半径 '+trafficData.radiusKm+' km · '+trafficData.data.length+'機' : '取得に失敗しました（要確認）');
     }catch(error){
       trafficData=null; $('trafficStatus').textContent=error.message;
     }finally{trafficBusy=false;$('trafficRefresh').disabled=false;drawTraffic();}
@@ -510,7 +546,7 @@
   document.addEventListener('shiori-draft',event=>{
     if(!plan){status('先に確定済みNAV LOGを選択してください');$('briefPlan').focus();return;}
     if(sections.length>=30){status('台本は30項目まで追加できます');return;}
-    if(!sections.length)sections=generate();
+
     const entry=event.detail;
     const title=entry.action==='answer'?'公開資料のAI要約（下書き）':'関連資料（確認用）';
     const evidence=entry.sources.map(source=>[source.title,source.date,source.page?'p.'+source.page:'',source.text,source.link].filter(Boolean).join(' · ')).join('\n');
@@ -532,6 +568,28 @@
         $(button.dataset.jump).scrollIntoView({block:'nearest'});
       } else if (button.id!==button.dataset.script) $(button.dataset.script).click();
     });
+  }
+  // Rebuild the dashboard structure rather than relying on legacy layout classes.
+  const deck=document.querySelector('#briefing .brief-deck');
+  const dashboard=document.querySelector('#briefing .brief-dashboard');
+  if(deck && dashboard){
+    deck.classList.add('obifre-v5');
+    const hero=document.querySelector('#briefing .shiori-note');
+    const board=document.querySelector('#briefing .brief-script-board');
+    if(hero && board){
+      const launch=node('button','SHIORIのブリーフィングを聞く');
+      launch.type='button';launch.className='shiori-launch';
+      launch.onclick=()=>$('scriptPresent').click();
+      hero.querySelector('.shiori-bubble').append(launch);
+      board.hidden=true;
+      const weatherCard=$('briefWeatherData')?.closest('.brief-weather-card') || $('briefWeatherData')?.closest('.brief-overview-card');
+      if(weatherCard){
+        weatherCard.classList.add('shiori-weather-top');
+        dashboard.replaceChildren(hero,weatherCard,board);
+      }else{dashboard.replaceChildren(hero,board);}
+    }
+    for(const el of document.querySelectorAll('#briefing [data-script="scriptPrint"],#scriptPrint'))el.hidden=true;
+    for(const el of document.querySelectorAll('#briefing button'))if(/^(PDF出力|台本を開く)$/.test(el.textContent.trim()))el.hidden=true;
   }
   if(location.hash==='#live')document.querySelector('[data-tab="live"]').click();
   document.addEventListener('assist-ready',()=>{

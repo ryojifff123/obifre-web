@@ -30,7 +30,7 @@
         try{await navigator.clipboard.writeText(entry.text+'\n'+entry.sources.map(s=>s.title+' '+(s.text||'')).join('\n'));status('コピーしました');}
         catch{status('端末のコピー機能を使ってください');}
       };
-      const retry=el('button','もう一度');retry.onclick=()=>run(entry.question,entry.action);
+      const retry=el('button','もう一度');retry.onclick=()=>run(entry.question);
       controls.append(copy,retry);
       if(entry.sources.length){
         const draft=el('button','台本に追記');
@@ -42,18 +42,18 @@
     }));
     $('shioriConversation').scrollTop=$('shioriConversation').scrollHeight;
   }
-  async function run(question,action) {
+  async function run(question) {
     if(busy||!question)return;
     const current=revision;
     busy=true;
     form.querySelectorAll('button').forEach(button=>button.disabled=true);
-    status(action==='chat'?'SHIORIが応答を準備しています…':action==='answer'?'承認済みの公開資料を整理しています…':'OBIFRE内の資料を検索しています…');
+    status('SHIORIが資料を確認しています…');
     try{
-      const result=await api(action,{question});
+      const result=await api('chat',{question});
       if(current===revision)previousPublic=question;
       if(current!==revision)return;
       const sources=result.sources||[];
-      history.push({question,action,sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
+      history.push({question,action:'chat',sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
       if(history.length>12)history.shift();
       if(field.value.trim()===question)field.value='';
       render();status('');
@@ -64,6 +64,6 @@
   $('shioriClose').onclick=()=>dialog.close();
   $('shioriClear').onclick=()=>{revision++;history.length=0;previousPublic='';field.value='';render();status('履歴を消去しました');};
 
-  form.onsubmit=event=>{event.preventDefault();run(field.value.trim(),event.submitter?.value||'chat');};
+  form.onsubmit=event=>{event.preventDefault();run(field.value.trim());};
   for(const button of dialog.querySelectorAll('[data-question]')) button.onclick=()=>{field.value=button.dataset.question;field.focus();};
 })();

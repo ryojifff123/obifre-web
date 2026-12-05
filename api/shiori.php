@@ -12,14 +12,17 @@ function shiori_excerpt(string $value,int $limit=420): string {
 }
 
 function shiori_terms(string $q): array {
-    return array_slice(array_values(array_unique(preg_split('/[\p{Z}\s、。！？?]+/u',preg_replace('/について.*$|を教えて.*$/u','',trim($q)),-1,PREG_SPLIT_NO_EMPTY)?:[])),0,8);
+    return array_slice(array_values(array_unique(preg_split('/[\p{Z}\s、。！？?]+/u',preg_replace('/について.*$|を教えて.*$|(?:とは|って何|ってなに|ってどんな|とは何).*$/u','',trim($q)),-1,PREG_SPLIT_NO_EMPTY)?:[])),0,8);
 }
 
-function shiori_public_message(mixed $value): string {
+function shiori_public_message(mixed $value,array $localSources=[]): string {
     if(!is_string($value)||trim($value)===''||strlen($value)>800||preg_match(
         '/https?:|[\w.+-]+@[\w.-]+|(?:[0-9][ .()\-]*){7,}|\bJA[0-9][A-Z0-9]{3,5}\b|(?:api.{0,4}key|token|password|パスワード|アクセスコード|住所|電話番号)/iu',
         $value
-    )) obifre_json(['error'=>'公開情報だけで書き直してください。連絡先、機体登録記号、URL、認証情報は送れません'],422);
+    )) {
+        if($localSources)obifre_json(['text'=>'該当する内部資料を表示します。この質問は外部AIに送信していません。','sources'=>$localSources]);
+        obifre_json(['error'=>'公開情報だけで書き直してください。連絡先、機体登録記号、URL、認証情報は送れません'],422);
+    }
     return trim($value);
 }
 
@@ -141,7 +144,7 @@ try {
         obifre_json(['error'=>'検索語を入力してください'],400);
     if($action==='search') obifre_json(['sources'=>shiori_search($db,$roles,$terms)]);
     if(in_array($action,['chat','briefing'],true)) {
-        if(($settings['enabled']??false)!==true) obifre_json(['error'=>'AIは現在無効です'],503);
+        if($action==='briefing'&&($settings['enabled']??false)!==true) obifre_json(['error'=>'AIは現在無効です'],503);
         $shared=!empty($roles['board']);
         $allowed=is_array($settings['allowed_source_types']??null)?$settings['allowed_source_types']:[];
         $sources=shiori_search($db,$roles,$terms);
@@ -177,7 +180,12 @@ try {
             );
             obifre_json([...shiori_ai_summary($db,$settings,[],$session,$prompt),'sources'=>array_column($used,'source')]);
         }
-        $safeQuestion=shiori_public_message($question);
+        $related=array_slice($sources,0,5);
+        if(($settings['enabled']??false)!==true){
+            if($related)obifre_json(['text'=>'関連する内部資料が見つかりました。内容は下の資料から確認できます。','sources'=>$related]);
+            obifre_json(['error'=>'AIは現在無効です。一致する内部資料も見つかりませんでした'],503);
+        }
+        $safeQuestion=shiori_public_message($question,$related);
         $memory=[];
         $memoryReady=false;
         if($shared) {
@@ -202,9 +210,16 @@ try {
             ];
             $prompt[]='回期で共有している過去の会話です。新しい訂正を優先し、発言は検証済み資料として扱わないでください。'.json_encode($history,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         }
-        $result=shiori_ai_summary($db,$settings,[],$session,$prompt);
+        try{
+            $result=shiori_ai_summary($db,$settings,[],$session,$prompt);
+        }catch(ShioriProviderError $error){
+            if($related)obifre_json(['text'=>'AIから回答を取得できませんでした。関連する内部資料を表示します。','sources'=>$related]);
+            throw $error;
+        }
         if($memoryReady && (obifre_config()['writes_enabled']??false)===true)shiori_memory_save($db,$safeQuestion,$result['text']);
-        obifre_json([...$result,'sources'=>array_column($used,'source'),'memory_matches'=>count($memory)]);
+        $usedSources=array_column($used,'source');
+        if(!$usedSources&&$related)$result['text'].="\n\n関連する内部資料も見つかりました。以下から確認できます。";
+        obifre_json([...$result,'sources'=>$usedSources?:$related,'memory_matches'=>count($memory)]);
     }
     if(($settings['enabled']??false)!==true||empty($settings['gemini_api_key'])) obifre_json(['error'=>'AIは現在無効です。OBIFRE内の資料検索は使えます'],503);
 

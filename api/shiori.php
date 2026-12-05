@@ -4,6 +4,7 @@ require_once __DIR__.'/session.php';
 require_once __DIR__.'/assist-errors.php';
 require_once __DIR__.'/shiori-provider.php';
 require_once __DIR__.'/shiori-memory.php';
+require_once __DIR__.'/memory-search.php';
 
 function shiori_excerpt(string $value,int $limit=420): string {
     preg_match('/^.{0,'.$limit.'}/us',$value,$match);
@@ -73,7 +74,25 @@ function shiori_search(PDO $db,array $roles,array $terms): array {
             }
         }
     }
-    return $found;
+    if(!empty($roles['board'])) {
+        try{
+            $found=[...$found,...shiori_document_search($db,$terms),...shiori_synced_search($db,$terms)];
+            if(array_intersect($terms,['復習','弱点','口述試験'])){
+                $review=$db->query("SELECT d.id,d.title,r.page_number,r.category,r.created_at FROM shiori_oral_results r
+                  JOIN shiori_documents d ON d.id=r.document_id WHERE r.outcome='review' ORDER BY r.id DESC LIMIT 5");
+                foreach($review as $row)$found[]=['type'=>'oral_results','title'=>'復習：'.$row['title'],'date'=>$row['created_at'],
+                    'page'=>(int)$row['page_number'],'text'=>$row['category'].'の参照箇所を復習してください',
+                    'link'=>'../memory/index.html?id='.$row['id'].'&page='.(int)$row['page_number']];
+            }
+        }catch(PDOException $error){if($error->getCode()!=='42S02')throw $error;}
+    }
+    $seen=[];
+    return array_values(array_filter($found,static function(array $item)use(&$seen):bool{
+        $key=$item['link'].'|'.$item['title'].'|'.($item['page']??'').'|'.$item['text'];
+        if(isset($seen[$key]))return false;
+        $seen[$key]=true;
+        return true;
+    }));
 }
 
 try {

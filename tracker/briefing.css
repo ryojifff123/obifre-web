@@ -152,8 +152,6 @@ main.tracker-main:has(#briefing:not([hidden])) > .obifre-tracker-intro { display
 .shiori-compose-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px; }
 #shioriChat .shiori-compose-row button { background:#ffd638;border-color:#dbb41d;font-weight:750; }
 .shiori-chat-options { display:flex;flex-wrap:wrap;gap:5px;margin-top:5px; }
-#shioriChat .shiori-optin { display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.8rem; }
-#shioriChat .shiori-optin input { width:auto; }
 #shioriChatStatus { margin:0;font-size:.85rem; }
 #shioriChatStatus:empty { display:none; }
 #shioriChat .shiori-suggestions { margin:0; }
@@ -298,4 +296,13 @@ html body main.tracker-main > #briefing:not([hidden]) { margin-bottom:0; }
   #briefing #briefMapHome .brief-map { height:auto;min-height:120px; }
   #briefProfile svg { flex:1;height:0;min-height:100px; }
   #briefWeatherData { flex-basis:0;max-height:none; }
+}
+#briefing .brief-script-board li > button { display:inline;white-space:normal;overflow-wrap:anywhere; }
+#briefing .brief-script-board ol { overflow:auto;scrollbar-gutter:stable; }
+#briefing .brief-script-board li { min-height:0; }
+#briefing .brief-plan-select select { text-overflow:initial; }
+#briefing .brief-mode-buttons button { white-space:normal; }
+#presentScript,#presentEvidence { overflow-wrap:anywhere;white-space:pre-wrap; }
+@media(max-width:620px) {
+  .present-tools { flex-wrap:wrap;justify-content:flex-end; }
 }

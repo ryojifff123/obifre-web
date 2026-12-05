@@ -89,7 +89,7 @@
     const bounds = [];
     const intervals = [];
     let distance = 0;
-    legs.forEach(leg => {
+    legs.forEach((leg,index) => {
       if (!valid(leg.from) || !valid(leg.to)) return;
       const a = [leg.from.lat,leg.from.lon], b = [leg.to.lat,leg.to.lon];
       const length = map ? map.map.distance(a,b)/1852 : null;
@@ -98,7 +98,7 @@
       const label = required(leg.from.name) + ' → ' + required(leg.to.name);
       line.bindTooltip(node('span',label));
       bounds.push(a,b);
-      intervals.push({line,label,start:distance,end:distance + length,alt:altitude(leg.altitudeRaw)});
+      intervals.push({line,label,index,from:leg.from,to:leg.to,start:distance,end:distance + length,alt:altitude(leg.altitudeRaw)});
       distance += length;
     });
     if (bounds.length) {
@@ -128,6 +128,13 @@
     for (const ft of new Set([lo,Math.round((lo+hi)/2),hi])) {
       plot.append(svg('line',{x1:48,x2:404,y1:y(ft),y2:y(ft),stroke:'#7290b5'}));
       const t=svg('text',{x:3,y:y(ft)+4,fill:'#fff','font-size':11}); t.textContent=ft+' ft'; plot.append(t);
+    }
+    for (let i=1;i<known.length;i++) {
+      const previous=known[i-1], next=known[i];
+      if (next.index!==previous.index+1 || Math.abs(previous.to.lat-next.from.lat)>0.00001 ||
+          Math.abs(previous.to.lon-next.from.lon)>0.00001) continue;
+      plot.append(svg('line',{class:'brief-profile-joint',x1:x(next.start),x2:x(next.start),
+        y1:y(previous.alt),y2:y(next.alt),stroke:'#ffd539','stroke-width':3}));
     }
     for (const item of known) {
       const line=svg('line',{x1:x(item.start),x2:x(item.end),y1:y(item.alt),y2:y(item.alt),stroke:'#ffd539','stroke-width':7,tabindex:0,'aria-label':item.label+' '+item.alt+' ft'});
@@ -184,7 +191,7 @@
     message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
       : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
-  let plansLoaded = false;
+  let plansLoaded = false, materials;
   async function loadPlans() {
     const button = $('briefReload');
     if(button.disabled)return;
@@ -207,7 +214,7 @@
       plans = response.plans ?? [];
       const selected = $('briefPlan').value;
       $('briefPlan').replaceChildren(new Option('選択してください',''), ...plans.map(p =>
-        new Option([p.training_date,p.aircraft,p.team,names(p).join(' → ')].filter(Boolean).join(' / '),p.source_id)));
+        new Option([p.training_date,p.aircraft,p.team].filter(Boolean).join(' / '),p.source_id)));
       $('briefPlan').value = selected || (plans.length === 1 && !plansLoaded ? plans[0].source_id : '');
       if (!selected && $('briefPlan').value) $('briefPlan').onchange();
       plansLoaded = true;
@@ -232,7 +239,7 @@
     sections = []; weather = [];
     $('briefNotam').value = '';
     drawScript();
-    if (!plan) return;
+    if (!plan) { materials=undefined; return; }
     const points = names(plan);
     $('briefSummary').textContent = points.length > 1 ? points[0]+' → '+points.at(-1) : '確定済み NAV LOG';
     $('briefPlanMeta').textContent = [plan.training_date,plan.aircraft,plan.team,
@@ -251,6 +258,7 @@
     $('briefRouteNames').title = route;
     drawRoute();
     loadWeather();
+    materials=window.ObifreBriefingMaterials.load(points).catch(()=>null);
   };
   $('briefWeather').onclick = loadWeather;
   const editor=$('briefDetails');
@@ -351,22 +359,84 @@
     map?.map.invalidateSize();
     if(document.fullscreenElement===presentation)document.exitFullscreen().catch(()=>{});
   });
-  $('scriptPresent').onclick=()=>{
-    if(!ensureScript())return;
-    drawScript();
+  let speaking=false, utterance, presentationRun=0;
+  const speechButton=$('presentSpeech');
+  function stopSpeech(){
+    speaking=false;
+    utterance=null;
+    window.speechSynthesis?.cancel();
+    speechButton.textContent='読み上げ';
+  }
+  function readCurrent(){
+    const synthesis=window.speechSynthesis;
+    const voice=synthesis?.getVoices().find(item=>item.localService&&item.lang.toLowerCase().startsWith('ja'));
+    if(!voice||!window.SpeechSynthesisUtterance){
+      $('presentNotice').textContent='端末の日本語音声が利用できません。台本は画面で読めます。';
+      return;
+    }
+    stopSpeech();
+    speaking=true;
+    speechButton.textContent='読み上げ停止';
     $('presentNotice').textContent='';
-    $('presentSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
+    const item=sections[presentIndex];
+    const next=new SpeechSynthesisUtterance(item.title+'。'+item.text);
+    utterance=next;
+    next.voice=voice;
+    next.lang='ja-JP';
+    next.rate=.94;
+    next.onend=()=>{
+      if(utterance!==next||!speaking||!presentation.open)return;
+      if(presentIndex+1===sections.length){stopSpeech();return;}
+      movePresentation(presentIndex+1);
+      readCurrent();
+    };
+    next.onerror=()=>{
+      if(utterance!==next)return;
+      stopSpeech();
+      $('presentNotice').textContent='読み上げを開始できませんでした。読み上げボタンでもう一度試せます。';
+    };
+    synthesis.speak(next);
+  }
+  speechButton.onclick=()=>speaking?stopSpeech():readCurrent();
+  function choosePresentation(index){stopSpeech();movePresentation(index);}
+  presentation.addEventListener('close',()=>{presentationRun++;stopSpeech();});
+  $('scriptPresent').onclick=async()=>{
+    if(!plan){ensureScript();return;}
+    const run=++presentationRun;
+    const selected=plan;
+    if(!ensureScript())return;
+    // Open immediately. The local textbook search may take a few seconds on first use.
     presentation.showModal();
-    movePresentation(0);
+    function updatePresentation(){
+      $('presentSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
+      movePresentation(0);
+    }
+    updatePresentation();
+    $('presentNotice').textContent='帯フレ[X]の関連箇所を確認中…';
+    let timer;
+    const material=await Promise.race([
+      materials,
+      new Promise(resolve=>{timer=setTimeout(()=>resolve(null),12000);})
+    ]).finally(()=>clearTimeout(timer));
+    if(run!==presentationRun||selected!==plan||!presentation.open)return;
+    if(material?.hits.length&&!sections.some(item=>item.key==='library')){
+      const excerpt=material.hits.map(hit=>'第'+hit.page+'ページの確認箇所。「'+hit.text+'」').join(' ');
+      sections.splice(1,0,template('library','帯フレ[X]の確認ポイント',excerpt,
+        material.title+' · '+material.hits.map(hit=>'p.'+hit.page).join(' / ')+'\n'+material.url));
+      drawScript();
+      updatePresentation();
+    }
+    $('presentNotice').textContent=material?.hits.length?'':'帯フレ[X]の関連本文を確認できませんでした。';
+    if(!speaking)readCurrent();
   };
-  $('presentPrev').onclick=()=>movePresentation(presentIndex-1);
-  $('presentNext').onclick=()=>movePresentation(presentIndex+1);
-  $('presentSelect').onchange=()=>movePresentation(Number($('presentSelect').value));
+  $('presentPrev').onclick=()=>choosePresentation(presentIndex-1);
+  $('presentNext').onclick=()=>choosePresentation(presentIndex+1);
+  $('presentSelect').onchange=()=>choosePresentation(Number($('presentSelect').value));
   presentation.addEventListener('keydown',event=>{
     if(event.target.closest('select')||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();
-    movePresentation(presentIndex+(event.key==='ArrowLeft'?-1:1));
+    choosePresentation(presentIndex+(event.key==='ArrowLeft'?-1:1));
   });
   $('presentClose').onclick=()=>presentation.close();
   $('presentFull').onclick=async()=>{

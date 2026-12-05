@@ -6,7 +6,7 @@
   const oral=(action,body)=>Obifre.request('memory-oral.php?'+new URLSearchParams({action}),'POST',body);
   const status=text=>{$('memoryProgress').textContent=text;};
   const oralStatus=text=>{$('oralStatus').textContent=text;};
-  let busy=false,round=null,transcript=null;
+  let busy=false;
   const query=new URLSearchParams(location.search);
 
   function button(label,operation) {
@@ -145,82 +145,120 @@
     }catch(error){root.textContent=error.message;}
   };
   document.querySelectorAll('[data-close]').forEach(control=>control.onclick=()=>control.closest('dialog').close());
-  const study=$('oralDialog');
-  $('openOral').onclick=()=>study.showModal();
-
-  $('oralStart').onsubmit=async event=>{
+  const isOral=query.get('oral')==='1';
+  const page=$(isOral?'oralPage':'memoryPage');
+  page.hidden=false;
+  if(isOral){
+    document.title='OBIFRE | ORAL ASSIST';
+    document.querySelector('.obifre-section').textContent='ORAL ASSIST';
+  }
+  const conversation=$('oralConversation');
+  const field=$('oralMessage');
+  const send=$('oralSend');
+  const finish=$('oralFinish');
+  let round=null, deferredFeedback=null, latestQuestion='', requestPending=false, accessRevision=0;
+  function addMessage(speaker,text){
+    const message=element('article');
+    message.className=speaker==='あなた'?'oral-message oral-user':'oral-message';
+    message.append(element('strong',speaker),element('p',text));
+    conversation.append(message);
+    conversation.scrollTop=conversation.scrollHeight;
+    return message;
+  }
+  function showOralFeedback(result){
+    const feedback=addMessage('詩織',result.feedback);
+    if(result.source){
+      const {id,page,title}=result.source;
+      feedback.append(button(title+' · '+page+'ページ',()=>showPage(id,page)));
+    }
+  }
+  finish.onclick=()=>{
+    if(deferredFeedback)showOralFeedback(deferredFeedback);
+    deferredFeedback=null;
+    finish.hidden=true;
+    send.disabled=false;
+    field.focus();
+  };
+  $('oralComposer').onsubmit=async event=>{
     event.preventDefault();
-    const submit=event.submitter;
-    submit.disabled=true;
-    oralStatus('出題を準備中…');
+    const message=field.value.trim();
+    if(!message||requestPending||deferredFeedback)return;
+    if(!round&&[...message].length>85){oralStatus('練習したい内容を85文字以内で入力してください。');return;}
+    const requestRevision=accessRevision;
+    const currentRound=round;
+    requestPending=true;
+    send.disabled=true;
+    oralStatus(currentRound?'資料と照合中…':'詩織が出題を準備しています…');
     try{
-      round=await oral('start',{topic:$('oralTopic').value});
-      transcript=null;
-      $('oralQuestion').textContent=round.question;
-      $('oralFeedback').textContent=round.hint?'ヒント：'+round.hint:'';
-      $('oralAnswer').value='';
-      $('oralRound').hidden=false;
-      $('oralSubmit').disabled=false;
-      $('oralFinish').hidden=true;
+      const result=await oral(currentRound?'answer':'start',currentRound
+        ?{token:currentRound.token,answer:message}:{topic:message});
+      if(requestRevision!==accessRevision)return;
+      addMessage('あなた',message);
+      field.value='';
+      if(currentRound){
+        round=null;
+        if(currentRound.mode==='exam'){
+          deferredFeedback=result;
+          finish.hidden=false;
+        }else showOralFeedback(result);
+      }else{
+        round=result;latestQuestion=result.question;
+        addMessage('詩織',result.question+(result.hint?'\nヒント：'+result.hint:''));
+      }
+      $('oralRead').hidden=!latestQuestion;
+      $('oralMic').hidden=!round;
+      field.placeholder=round?'詩織に回答する':'次に練習したいことを入力';
       oralStatus('');
-    }catch(error){oralStatus(error.message);}
-    finally{submit.disabled=false;}
+    }catch(error){
+      if(requestRevision===accessRevision)oralStatus(error.message);
+    }finally{
+      if(requestRevision===accessRevision){requestPending=false;send.disabled=!!deferredFeedback;field.focus();}
+    }
   };
   $('oralRead').onclick=()=>{
     const speech=window.speechSynthesis;
     const voice=speech?.getVoices().find(voice=>voice.localService&&voice.lang.startsWith('ja'));
-    if(!voice||!round){oralStatus('端末の日本語読み上げを利用できません');return;}
+    if(!voice||!latestQuestion){oralStatus('端末の日本語読み上げを利用できません');return;}
     speech.cancel();
-    const message=new SpeechSynthesisUtterance(round.question);
+    const message=new SpeechSynthesisUtterance(latestQuestion);
     message.voice=voice;message.lang='ja-JP';speech.speak(message);
   };
   $('oralMic').onclick=async()=>{
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!Recognition?.available){oralStatus('この端末ではオフライン音声入力を利用できません。文字で回答できます。');return;}
+    if(!Recognition?.available){oralStatus('この端末では音声入力を利用できません。文字で回答できます。');return;}
+    const revision=accessRevision;
     try{
-      if(await Recognition.available({langs:['ja-JP'],processLocally:true})!=='available'){
-        oralStatus('端末の日本語音声入力が利用できません。文字で回答できます。');return;
-      }
+      const available=await Recognition.available({langs:['ja-JP'],processLocally:true});
+      if(revision!==accessRevision)return;
+      if(available!=='available'){oralStatus('この端末では日本語の音声入力を利用できません。');return;}
       const recognition=new Recognition();
       recognition.lang='ja-JP';
       recognition.processLocally=true;
-      recognition.onresult=event=>{$('oralAnswer').value=event.results[0][0].transcript;};
-      recognition.onerror=()=>oralStatus('音声を認識できませんでした');
+      recognition.onresult=event=>{if(revision===accessRevision)field.value=event.results[0][0].transcript;};
+      recognition.onerror=()=>{if(revision===accessRevision)oralStatus('音声を認識できませんでした');};
       recognition.start();
-    }catch{oralStatus('端末のマイクを利用できません');}
+    }catch{if(revision===accessRevision)oralStatus('端末のマイクを利用できません');}
   };
-  function showFeedback(result){
-    const source=result.source;
-    $('oralFeedback').replaceChildren(element('p',result.feedback),element('p',source.title+' · '+source.page+'ページ'),
-      element('pre',source.text),button('根拠を開く',async()=>{study.close();await showPage(source.id,source.page);}));
-  }
-  $('oralFinish').onclick=()=>{
-    if(transcript)showFeedback(transcript);
-    $('oralFinish').hidden=true;
-  };
-  $('oralAnswerForm').onsubmit=async event=>{
-    event.preventDefault();
-    if(!round)return;
-    $('oralSubmit').disabled=true;
-    oralStatus('資料と照合中…');
-    try{
-      const result=await oral('answer',{token:round.token,answer:$('oralAnswer').value});
-      if(round.mode==='exam'){transcript=result;$('oralFinish').hidden=false;}
-      else showFeedback(result);
-      oralStatus('');
-      round=null;
-    }catch(error){oralStatus(error.message);$('oralSubmit').disabled=false;}
-  };
-  study.addEventListener('close',()=>window.speechSynthesis?.cancel());
-
   Obifre.boardGate(async()=>{
+    if(isOral){
+      page.inert=false;
+      addMessage('詩織','今日は何を練習しようか？');
+      return;
+    }
     try{
-      if(query.get('oral')==='1'&&!study.open)study.showModal();
       await refresh();
       if(query.has('id'))await showPage(query.get('id'),query.get('page')||1);
     }catch(error){status(error.message);}
   },()=>{
-    $('documents').replaceChildren();$('memoryResults').replaceChildren();round=null;transcript=null;
-    $('sourceDialog').close();study.close();
+    $('documents').replaceChildren();$('memoryResults').replaceChildren();
+    $('sourceDialog').close();
+    if(isOral){
+      accessRevision++;
+      page.inert=true;
+      conversation.replaceChildren();
+      round=null;deferredFeedback=null;finish.hidden=true;latestQuestion='';requestPending=false;send.disabled=false;
+      field.value='';$('oralRead').hidden=true;$('oralMic').hidden=true;
+      window.speechSynthesis?.cancel();oralStatus('');
+    }
   });
 })();

@@ -16,3 +16,16 @@ small { color:#425a75; }
 dialog { max-width:min(90vw,650px); width:100%; border:1px solid #aec1da; border-radius:12px; background:#f5f9ff; color:inherit; max-height:85dvh; overflow:auto; }
 dialog::backdrop { background:#0a223bb5; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+
+#oralPage .oral-heading { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+#oralPage .oral-heading img { width:42px; height:42px; border-radius:8px; }
+#oralPage .oral-heading a { margin-left:auto; color:#174778; }
+.oral-chat { background:#fff; border:1px solid #bfd0e6; border-radius:12px; padding:clamp(10px,2vw,20px); }
+#oralConversation { display:flex; flex-direction:column; gap:12px; min-height:min(38dvh,320px); max-height:53dvh; overflow:auto; }
+.oral-message { width:fit-content; max-width:min(90%,680px); box-sizing:border-box; border-radius:12px; padding:.6rem .8rem; background:#edf3fb; overflow-wrap:anywhere; }
+.oral-message p { margin:.25rem 0; white-space:pre-wrap; }
+.oral-user { align-self:flex-end; background:#d8e7fa; }
+#oralStatus:empty { display:none; }
+#oralComposer { margin-top:14px; }
+#oralMessage { display:block; width:100%; resize:vertical; }
+.oral-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:8px; }

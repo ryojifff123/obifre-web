@@ -122,7 +122,15 @@ if (sharedContentId) {
     $('reader').classList.add('hidden');
   });
 } else {
-  refresh().catch(error => status(error.message));
+  refresh().then(async () => {
+    const requestedBook=contentQuery.get('book');
+    if (!requestedBook) return;
+    const found=books.find(book=>book.id===requestedBook);
+    if (!found) { status('資料が見つかりません'); return; }
+    await openBook(found,'contents');
+    const requestedPage=Number(contentQuery.get('page'));
+    if (doc&&Number.isInteger(requestedPage)&&requestedPage>0) jump(requestedPage);
+  }).catch(error => status(error.message));
 }
 </script><style>body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.viewer{height:calc(100dvh - 226px)}@media(max-width:600px){.viewer{height:calc(100dvh - 266px)}}.reader-full:fullscreen .viewer{height:calc(100dvh - 76px)}</style><script src="../obifre-nav.js?v=contents-1" data-page="LIBRARY"></script><style>.page a.pdf-annotation-link{position:absolute;z-index:5;cursor:pointer}.page a.pdf-annotation-link:focus-visible,.page a.pdf-annotation-link:hover{outline:2px solid #2162aa;background:#2162aa24}</style></html>
 

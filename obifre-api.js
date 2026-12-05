@@ -13,7 +13,10 @@ window.Obifre = (() => {
   let nativeToken;
   const tokenKey = 'obifre.native.session:' + apiRoot.href;
   if (native) {
-    try { nativeToken = sessionStorage.getItem(tokenKey) || undefined; } catch {}
+    try {
+      const saved = sessionStorage.getItem(tokenKey);
+      if (/^[a-zA-Z0-9,-]{22,128}$/.test(saved || '')) nativeToken = saved;
+    } catch {}
   }
 
   async function request(path, method = 'GET', body, binary = false) {
@@ -44,7 +47,12 @@ window.Obifre = (() => {
       }
     }
 
-    const response = await fetch(new URL(path, apiRoot), options);
+    let response;
+    try {
+      response = await fetch(new URL(path, apiRoot), options);
+    } catch {
+      throw new Error('サーバーとの通信を確認できません。通信環境を確認してください');
+    }
     if (response.ok && binary) return response.blob();
     const result = await response.json().catch(() => null);
 
@@ -66,7 +74,14 @@ window.Obifre = (() => {
   }
 
   async function getSession() {
-    return request('auth.php');
+    try {
+      return await request('auth.php');
+    } catch (error) {
+      if (!nativeToken || error.status !== 401) throw error;
+      nativeToken = undefined;
+      try { sessionStorage.removeItem(tokenKey); } catch {}
+      return request('auth.php');
+    }
   }
 
   async function login(role, code) {

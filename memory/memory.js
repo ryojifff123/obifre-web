@@ -154,7 +154,7 @@
     submit.disabled=true;
     oralStatus('出題を準備中…');
     try{
-      round=await oral('start',{mode:$('oralMode').value,topic:$('oralTopic').value});
+      round=await oral('start',{topic:$('oralTopic').value});
       transcript=null;
       $('oralQuestion').textContent=round.question;
       $('oralFeedback').textContent=round.hint?'ヒント：'+round.hint:'';
@@ -215,9 +215,9 @@
 
   Obifre.boardGate(async()=>{
     try{
+      if(query.get('oral')==='1'&&!study.open)study.showModal();
       await refresh();
       if(query.has('id'))await showPage(query.get('id'),query.get('page')||1);
-      else if(query.get('oral')==='1'&&!study.open)study.showModal();
     }catch(error){status(error.message);}
   },()=>{
     $('documents').replaceChildren();$('memoryResults').replaceChildren();round=null;transcript=null;

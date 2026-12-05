@@ -22,7 +22,7 @@
 </main>
 <dialog id="sourceDialog"><button type="button" data-close>閉じる</button><h2 id="sourceTitle"></h2><pre id="sourceText"></pre></dialog>
 <dialog id="oralDialog"><button type="button" data-close>閉じる</button><h2>詩織のAI口述試験</h2>
-  <form id="oralStart"><label>モード<select id="oralMode"><option value="study">学習</option><option value="exam">試験</option><option value="weak">弱点克服</option><option value="preflight">フライト前</option></select></label><label>分野 <input id="oralTopic" maxlength="85" placeholder="例：航空気象"></label><button>開始</button></form>
+  <form id="oralStart"><label>分野 <input id="oralTopic" maxlength="85" placeholder="例：航空気象"></label><button>開始</button></form>
   <p id="oralStatus" role="status"></p>
   <div id="oralRound" hidden><h3 id="oralQuestion"></h3><button type="button" id="oralRead">出題を聞く</button>
     <form id="oralAnswerForm"><label>回答 <textarea id="oralAnswer" rows="4" maxlength="1500" required></textarea></label><button type="button" id="oralMic">音声入力</button> <button id="oralSubmit">回答する</button> <button type="button" id="oralFinish" hidden>終了して講評を見る</button></form>
@@ -30,5 +30,5 @@
   </div>
 </dialog>
 <script src="../obifre-api.js" data-web-api="api/" data-native-api="https://obifre.and-otterslab.com/api/"></script>
-<script src="extract.js?v=1"></script><script src="memory.js?v=1"></script><script src="../obifre-nav.js?v=memory-1" data-page="TRACKER"></script>
+<script src="extract.js?v=1"></script><script src="memory.js?v=oral-conversation-1"></script><script src="../obifre-nav.js?v=memory-1" data-page="TRACKER"></script>
 </body></html>

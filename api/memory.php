@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/session.php';
 require_once __DIR__.'/assist-errors.php';
 require_once __DIR__.'/memory-search.php';
+require_once __DIR__.'/shiori-core.php';
 
 function memory_input(mixed $value,int $limit,bool $allowEmpty=false): string {
     if(!is_string($value)||strlen($value)>$limit||!preg_match('//u',$value)||(!$allowEmpty&&trim($value)===''))
@@ -39,6 +40,7 @@ try{
         if($action==='search'){
             $query=memory_input($_GET['q']??'',400);
             $terms=array_slice(preg_split('/[\s、。]+/u',$query,-1,PREG_SPLIT_NO_EMPTY)?:[],0,8);
+            $terms=shiori_core_expand_terms($terms);
             obifre_json(['sources'=>[...shiori_document_search($db,$terms),...shiori_synced_search($db,$terms)]]);
         }
         $id=memory_id($_GET['id']??null);

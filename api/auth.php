@@ -8,7 +8,7 @@ function session_response(): void {
     obifre_json($result);
 }
 
-function check_code(string $role, string $code): void {
+function check_code(string $role, string $code): ?string {
     $cfg = obifre_config();
     $hash = $cfg['access_hashes'][$role] ?? null;
     if (!is_string($hash) || password_get_info($hash)['algo'] === null) {
@@ -19,7 +19,7 @@ function check_code(string $role, string $code): void {
     if (!$directory || ($root && ($directory === $root || str_starts_with($directory, $root.'/')))) {
         throw new RuntimeException('Private login rate directory unavailable');
     }
-    $key = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '');
+    $key = hash('sha256', $role."\0".($_SERVER['REMOTE_ADDR'] ?? ''));
     $file = fopen($directory.'/'.$key.'.json', 'c+');
     if (!$file || !flock($file, LOCK_EX)) throw new RuntimeException('Login throttle unavailable');
     try {
@@ -27,16 +27,24 @@ function check_code(string $role, string $code): void {
         $now = time();
         if (($attempt['until'] ?? 0) <= $now) $attempt = ['until'=>$now + 900, 'count'=>0];
         if ($attempt['count'] >= 10) {
-            header('Retry-After: '.($attempt['until'] - $now));
-            obifre_json(['error'=>'試行回数が上限に達しました。時間をおいて再試行してください'], 429);
+            $seconds=$attempt['until']-$now;
+            header('Retry-After: '.$seconds);
+            obifre_json(['error'=>'試行回数が上限に達しました。約'.(int)ceil($seconds/60).'分後に再試行してください',
+                'retryAfter'=>$seconds],429);
         }
-        if (password_verify($code, $hash)) return;
-        $attempt['count']++;
+        $memberId=null;
+        if ($role==='board' && preg_match('/^obm_[A-Za-z0-9_-]{43}$/D',$code)) {
+            $id=$cfg['member_access_digests'][hash('sha256',$code)] ?? null;
+            if (is_string($id) && preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$id)) $memberId=$id;
+        }
+        $valid=$memberId!==null || password_verify($code,$hash);
+        $attempt['count']=$valid?0:$attempt['count']+1;
         rewind($file);
         if (!ftruncate($file, 0) || fwrite($file, json_encode($attempt)) === false || !fflush($file)) {
             throw new RuntimeException('Login throttle write failed');
         }
-        obifre_json(['error'=>'アクセスコードを確認してください'], 401);
+        if (!$valid) obifre_json(['error'=>'アクセスコードを確認してください'],401);
+        return $memberId;
     } finally {
         fclose($file);
     }
@@ -61,11 +69,13 @@ try {
         obifre_json(['error'=>'入力を確認してください'], 400);
     }
     if (obifre_native_request() && !in_array($role, ['board','flight'], true)) obifre_json(['error'=>'アクセス権限がありません'], 403);
-    check_code($role, $code);
+    $memberId=check_code($role,$code);
+    if ($role==='flight') $memberId=$_SESSION['member_id'] ?? null;
     $roles = $_SESSION['roles'] ?? [];
     $roles[$role] = true;
     if ($role === 'admin') $roles += ['board'=>true, 'flight'=>true];
     obifre_start_authenticated_session($roles);
+    if ($memberId!==null) $_SESSION['member_id']=$memberId;
     session_response();
 } catch (Throwable $error) {
     obifre_failure($error);

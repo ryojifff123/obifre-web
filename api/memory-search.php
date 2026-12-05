@@ -28,13 +28,26 @@ function shiori_document_search(PDO $db,array $terms): array {
 function shiori_synced_search(PDO $db,array $terms): array {
     if(!$terms)return [];
     $tests=implode(' OR ',array_fill(0,count($terms),"CONCAT_WS(' ',p.title,p.extracted) LIKE ? ESCAPE '!'"));
-    $q=$db->prepare("SELECT p.source_type,p.source_id,p.page_number,p.title,p.extracted,p.checked_at
+    $q=$db->prepare("SELECT p.source_type,p.source_id,p.page_number,p.title,p.extracted,p.checked_at,p.digest
        FROM shiori_synced_pages p LEFT JOIN obifre_contents c ON p.source_type='share' AND c.id=p.source_id AND c.kind='pdf'
        WHERE p.extracted<>'' AND (p.source_type='library' OR (c.id IS NOT NULL AND CAST(SHA2(c.file_data,256) AS BINARY)=CAST(p.digest AS BINARY)))
        AND ($tests) ORDER BY p.checked_at DESC,p.page_number LIMIT 10");
     $q->execute(array_map(static fn($term)=>'%'.strtr($term,['!'=>'!!','%'=>'!%','_'=>'!_']).'%',$terms));
     $found=[];
+    $libraryDigests=[];
+    $configFile=dirname(__DIR__).'/library/config.php';
+    $libraryConfig=is_file($configFile)?require $configFile:[];
+    $storage=is_array($libraryConfig)&&isset($libraryConfig['storage'])?realpath($libraryConfig['storage']):false;
     foreach($q as $row){
+        if ($row['source_type']==='library') {
+            $id=$row['source_id'];
+            if (!$storage||!preg_match('/^[a-f0-9]{32}$/D',$id)) continue;
+            if (!array_key_exists($id,$libraryDigests)) {
+                $file=$storage.'/'.$id.'.pdf';
+                $libraryDigests[$id]=is_file($file)&&is_file($storage.'/'.$id.'.json')?hash_file('sha256',$file):false;
+            }
+            if ($libraryDigests[$id]!==$row['digest']) continue;
+        }
         $text=$row['extracted'];
         foreach($terms as $term){
             $position=stripos($text,$term);
@@ -47,7 +60,7 @@ function shiori_synced_search(PDO $db,array $terms): array {
         preg_match('/^.{0,400}/us',$text,$match);
         $link=$row['source_type']==='share'
             ? '../library/index.html?content='.$row['source_id'].'&page='.(int)$row['page_number']
-            : '../library/api.php?action=pdf&id='.$row['source_id'].'#page='.(int)$row['page_number'];
+            : '../library/index.html?book='.$row['source_id'].'&page='.(int)$row['page_number'];
         $found[]=['type'=>$row['source_type']==='share'?'pdf':'library','title'=>$row['title'],
             'date'=>$row['checked_at'],'page'=>(int)$row['page_number'],'text'=>trim($match[0]??''),'link'=>$link];
     }

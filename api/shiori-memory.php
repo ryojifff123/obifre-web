@@ -12,11 +12,17 @@ function shiori_memory_save(PDO $db,string $question,string $reply): void {
     $q->execute([$question,$reply,(int)$correction]);
 }
 
-function shiori_memory_search(PDO $db,array $terms): array {
+function shiori_memory_search(PDO $db,array $terms,?string $memberId=null): array {
     if(!$terms)return [];
     $parts=array_fill(0,count($terms),"CONCAT_WS(' ',question,reply) LIKE ? ESCAPE '!'");
-    $sql='SELECT question,reply,correction,created_at FROM shiori_shared_memory WHERE '.implode(' OR ',$parts).' ORDER BY correction DESC,id DESC LIMIT 5';
+    $where=implode(' OR ',$parts);
+    $source=$memberId===null?'shiori_shared_memory':'shiori_private_memory';
+    $scope=$memberId===null
+        ?" AND (question LIKE '回期共有：%' OR question LIKE '全体共有：%' OR question LIKE '回期共有:%' OR question LIKE '全体共有:%')"
+        :' AND member_id = ?';
+    $sql='SELECT question,reply,correction,created_at FROM '.$source.' WHERE ('.$where.')'.$scope.' ORDER BY correction DESC,id DESC LIMIT 5';
     $params=array_map(static fn(string $word)=>'%'.strtr($word,['!'=>'!!','%'=>'!%','_'=>'!_']).'%',$terms);
+    if($memberId!==null)$params[]=$memberId;
     $q=$db->prepare($sql);
     $q->execute($params);
     return $q->fetchAll();
@@ -35,5 +41,15 @@ function shiori_memory_context(array $memory): string {
             'correction'=>(bool)$event['correction'],
         ];
     }
-    return $history ? '回期共通の会話記憶：'.json_encode($history,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR) : '';
+    return $history ? json_encode($history,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR) : '';
+}
+
+function shiori_private_save(PDO $db,string $memberId,string $question,string $reply,string $category='chat'): void {
+    if (preg_match('/password|パスワード|暗証|token|api.?key|secret|認証コード|obm_[\w-]+|AIza[\w-]+|AQ\.[\w-]+|gsk_[\w-]+/iu',$question.' '.$reply)) return;
+    $correction=shiori_memory_is_correction($question);
+    $q=$db->prepare('SELECT 1 FROM shiori_private_memory WHERE member_id=? AND question=? AND reply=? AND category=? LIMIT 1');
+    $q->execute([$memberId,$question,$reply,$category]);
+    if ($q->fetchColumn()) return;
+    $q=$db->prepare('INSERT INTO shiori_private_memory(member_id,question,reply,correction,category) VALUES (?,?,?,?,?)');
+    $q->execute([$memberId,$question,$reply,(int)$correction,$category]);
 }

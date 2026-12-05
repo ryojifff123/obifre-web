@@ -6,7 +6,7 @@
   const dialog = $('shioriChat'), form = $('shioriAsk'), field = $('shioriQuestion');
   // Keep private results in the current page's memory. Do not persist them in shared device storage.
   const history=[];
-  let revision=0, busy=false, previousPublic="";
+  let revision=0, busy=false, previousQuestion="";
   const status = text => {$('shioriChatStatus').textContent=text;};
   function render() {
     $('shioriMessages').replaceChildren(...history.map(entry=>{
@@ -24,20 +24,6 @@
         if(source.text)group.append(el('p',source.text));
         card.append(group);
       }
-      const controls=el('div');controls.className='brief-actions';
-      const copy=el('button','コピー');
-      copy.onclick=async()=>{
-        try{await navigator.clipboard.writeText(entry.text+'\n'+entry.sources.map(s=>s.title+' '+(s.text||'')).join('\n'));status('コピーしました');}
-        catch{status('端末のコピー機能を使ってください');}
-      };
-      const retry=el('button','もう一度');retry.onclick=()=>run(entry.question);
-      controls.append(copy,retry);
-      if(entry.sources.length){
-        const draft=el('button','台本に追記');
-        draft.onclick=()=>{dialog.close();document.dispatchEvent(new CustomEvent('shiori-draft',{detail:entry}));};
-        controls.append(draft);
-      }
-      card.append(controls);
       return card;
     }));
     $('shioriConversation').scrollTop=$('shioriConversation').scrollHeight;
@@ -49,8 +35,20 @@
     form.querySelectorAll('button').forEach(button=>button.disabled=true);
     status('SHIORIが資料を確認しています…');
     try{
-      const result=await api('chat',{question});
-      if(current===revision)previousPublic=question;
+      let result;
+      if(question==='自分の記憶を確認'){
+        const {items}=await api('memory-list',{});
+        result={text:items.length?items.map(item=>item.created_at.slice(0,10)+' '+item.question).join('\n'):'保存されている個人記憶はありません。'};
+      }else if(question==='自分の記憶を削除'){
+        if(!confirm('MySQLに保存した自分の学習記憶をすべて削除しますか？')){status('');return;}
+        await api('memory-clear',{});
+        history.length=0;
+        previousQuestion='';
+        result={text:'自分の学習記憶を削除しました。'};
+      }else{
+        result=await api('chat',{question,previousQuestion});
+        if(current===revision)previousQuestion=question;
+      }
       if(current!==revision)return;
       const sources=result.sources||[];
       history.push({question,action:'chat',sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
@@ -62,7 +60,7 @@
   }
   $('shioriOpen').onclick=()=>dialog.showModal();
   $('shioriClose').onclick=()=>dialog.close();
-  $('shioriClear').onclick=()=>{revision++;history.length=0;previousPublic='';field.value='';render();status('履歴を消去しました');};
+  $('shioriClear').onclick=()=>{revision++;history.length=0;previousQuestion='';field.value='';render();status('履歴を消去しました');};
 
   form.onsubmit=event=>{event.preventDefault();run(field.value.trim());};
   for(const button of dialog.querySelectorAll('[data-question]')) button.onclick=()=>{field.value=button.dataset.question;field.focus();};

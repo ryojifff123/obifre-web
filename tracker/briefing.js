@@ -78,7 +78,12 @@
     ];
   }
   function drawRoute() {
-    map ??= makeMap('briefMap');
+    if (!map) {
+      map = makeMap('briefMap');
+      if (map && window.ResizeObserver) {
+        new ResizeObserver(()=>map.map.invalidateSize({pan:false})).observe($('briefMap'));
+      }
+    }
     map?.layer.clearLayers();
     const legs = legsOf(plan);
     const bounds = [];

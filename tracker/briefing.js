@@ -37,6 +37,7 @@
   let plan, plans, map, weather = [], sections = [], editorIndex = 0, weatherGeneration = 0, presentIndex = 0;
   let trafficMap, trafficData, trafficBusy = false;
   const trails = new Map();
+  const message = text => { $('shioriMessage').textContent = text; };
   const status = text => { ($('briefDetails').open ? $('briefEditorStatus') : $('briefStatus')).textContent = text; };
   const legsOf = p => Array.isArray(p?.legs) ? p.legs : [];
   const plannedMinutes = p => {
@@ -218,8 +219,10 @@
     $('briefWeatherData').textContent = '気象資料を取得中…';
     if (!targets.length) {
       $('briefWeatherData').textContent = '経路上のICAO空港コードを確認できません';
+      message('経路上のICAO空港コードを確認できませんでした。公式資料で確認してくださいね。');
       return;
     }
+    message('飛行計画に関連する気象資料を確認しています。');
     const queue = targets.flatMap(station => ['metar','taf'].map(kind => ({station,kind})));
     const results = [];
     for (let i=0;i<queue.length;i+=2) {
@@ -244,7 +247,9 @@
       }
       weatherPanel.append(group);
     }
-
+    const missing = results.some(item => !item.ok || !item.data?.length);
+    message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
+      : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
   let plansLoaded = false;
   async function loadPlans() {
@@ -581,6 +586,28 @@
         $(button.dataset.jump).scrollIntoView({block:'nearest'});
       } else if (button.id!==button.dataset.script) $(button.dataset.script).click();
     });
+  }
+  // Rebuild the dashboard structure rather than relying on legacy layout classes.
+  const deck=document.querySelector('#briefing .brief-deck');
+  const dashboard=document.querySelector('#briefing .brief-dashboard');
+  if(deck && dashboard){
+    deck.classList.add('obifre-v5');
+    const hero=document.querySelector('#briefing .shiori-note');
+    const board=document.querySelector('#briefing .brief-script-board');
+    if(hero && board){
+      const launch=node('button','SHIORIのブリーフィングを聞く');
+      launch.type='button';launch.className='shiori-launch';
+      launch.onclick=$('scriptPresent').onclick;
+      hero.querySelector('.shiori-bubble').append(launch);
+      board.hidden=true;
+      const weatherCard=$('briefWeatherData')?.closest('.brief-weather-card') || $('briefWeatherData')?.closest('.brief-overview-card');
+      if(weatherCard){
+        weatherCard.classList.add('shiori-weather-top');
+        dashboard.replaceChildren(hero,weatherCard,board);
+      }else{dashboard.replaceChildren(hero,board);}
+    }
+    for(const el of document.querySelectorAll('#briefing [data-script="scriptPrint"],#scriptPrint'))el.hidden=true;
+    for(const el of document.querySelectorAll('#briefing button'))if(/^(PDF出力|台本を開く)$/.test(el.textContent.trim()))el.hidden=true;
   }
   if(location.hash==='#live')document.querySelector('[data-tab="live"]').click();
   document.addEventListener('assist-ready',()=>{

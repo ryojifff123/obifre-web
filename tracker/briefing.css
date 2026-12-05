@@ -281,7 +281,7 @@ html body main.tracker-main:has(#briefing:not([hidden])) > nav { margin:.2rem 0 
 html body main.tracker-main > #briefing:not([hidden]) { margin-bottom:0; }
 @media screen and (min-width:931px) {
   main.tracker-main > #briefing:not([hidden]),#briefing .brief-deck {
-    flex:0 0 auto;display:flex;flex-direction:column;
+    flex:1;display:flex;flex-direction:column;
   }
   #briefing .brief-overview {
     flex:1;grid-template-rows:minmax(155px,1fr);
@@ -295,7 +295,7 @@ html body main.tracker-main > #briefing:not([hidden]) { margin-bottom:0; }
   #briefMapHome:not([hidden]),#briefProfile { display:flex;flex-direction:column; }
   #briefing #briefMapHome .brief-map { height:auto;min-height:120px; }
   #briefProfile svg { flex:1;height:0;min-height:100px; }
-  #briefWeatherData { flex:0 1 auto;max-height:none; }
+  #briefWeatherData { flex-basis:0;max-height:none; }
 }
 #briefing .brief-script-board li > button { display:inline;white-space:normal;overflow-wrap:anywhere; }
 #briefing .brief-script-board ol { overflow:auto;scrollbar-gutter:stable; }

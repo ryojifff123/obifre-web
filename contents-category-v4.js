@@ -99,7 +99,7 @@ window.ObifreContents = (() => {
       const selectedThemes = themesOf(item);
       selectedThemes.forEach(theme => courses.add(theme));
       themeChoices.textContent = courses.size ? '' : 'テーマ・課目が登録されていません';
-      for (const course of [...courses].sort((a, b) => a.localeCompare(b, 'ja'))) {
+      for (const course of courses) {
         const choice = control('theme', '', 'checkbox');
         choice.label.style.cssText = 'display:flex;align-items:center;gap:5px';
         choice.input.style.width = 'auto';
@@ -298,16 +298,23 @@ window.ObifreContents = (() => {
     const genreLabel = genreSelect.closest('label');
     const genrePanel = node('section', null, 'contents-category-panel');
     const genreButtons = node('div');
-    genreButtons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+    genreButtons.className = 'contents-topic-grid';
     genreButtons.setAttribute('role','group');
     genreButtons.setAttribute('aria-label','テーマ・課目');
     genrePanel.append(node('h2','テーマ・課目'), genreButtons);
     $('categories').closest('section').after(genrePanel);
     genreLabel.style.display = 'none';
     function draw() {
+      const counts = new Map();
+      for (const item of items) {
+        if (selectedCategory !== null && (item.category || '') !== selectedCategory) continue;
+        counts.set('', (counts.get('') || 0) + 1);
+        for (const theme of themesOf(item)) counts.set(theme, (counts.get(theme) || 0) + 1);
+      }
       genreButtons.replaceChildren();
       for (const option of genreSelect.options) {
         const b = button(option.text, () => {genreSelect.value = option.value; draw();}, 'contents-category');
+        b.append(node('span', String(counts.get(option.value) || 0), 'contents-topic-count'));
         b.setAttribute('aria-pressed', String(genreSelect.value === option.value));
         genreButtons.append(b);
       }
@@ -369,12 +376,19 @@ window.ObifreContents = (() => {
     async function load() {
       try {
         ({items, admin} = await request());
-        try { const board = await Obifre.request("board.php?view=names"); groups = (board.groups || []).map(g=>g.name).filter(Boolean); } catch { groups = []; }
+        let training = [];
+        try {
+          const board = await Obifre.request('board.php?view=names');
+          groups = (board.groups || []).map(group => group.name).filter(Boolean);
+          training = themesOf({genre: (board.trainingNames || []).filter(name => typeof name === 'string').join('\n')});
+        } catch { groups = []; }
         main.inert = false;
         $('admin').hidden = admin || window.Capacitor?.isNativePlatform?.() === true;
         const previous = $('genre').value;
-        $('genre').replaceChildren(new Option('すべて', ''), ...[...new Set(items.flatMap(themesOf))]
-          .sort((a, b) => a.localeCompare(b, 'ja')).map(genre => new Option(genre, genre)));
+        const used = new Set(items.flatMap(themesOf));
+        const themes = training.filter(theme => used.delete(theme));
+        themes.push(...[...used].sort((a, b) => a.localeCompare(b, 'ja')));
+        $('genre').replaceChildren(new Option('すべて', ''), ...themes.map(theme => new Option(theme, theme)));
         $('genre').value = [...$('genre').options].some(option => option.value === previous) ? previous : '';
         draw();
       } catch (error) {

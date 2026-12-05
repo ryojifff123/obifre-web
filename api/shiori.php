@@ -170,8 +170,19 @@ try {
         if($action==='briefing'&&($settings['enabled']??false)!==true) obifre_json(['error'=>'AIは現在無効です'],503);
         $shared=!empty($roles['board']);
         $allowed=is_array($settings['allowed_source_types']??null)?$settings['allowed_source_types']:[];
-        if ($action==='briefing') $terms=array_values(array_unique(['台本【NAV】','NAVブリーフィング',...$terms]));
-        $sources=shiori_search($db,$roles,$terms);
+        $sources=[];
+        if ($action==='briefing') {
+            if (empty($roles['flight'])) obifre_json(['error'=>'フライト用アクセスコードで接続してください'],403);
+            $terms=array_values(array_unique(['台本【NAV】','NAVブリーフィング',...$terms]));
+            if ($shared) {
+                try {
+                    $sources=shiori_search($db,$roles,$terms);
+                } catch (PDOException $error) {
+                    if ($error->getCode()!=='42S02') throw $error;
+                    error_log('SHIORI briefing optional source index is unavailable');
+                }
+            }
+        } else $sources=shiori_search($db,$roles,$terms);
         $priority=static function(array $source)use($action): int {
             $title=(string)($source['title']??'');
             if ($action==='briefing'&&preg_match('/台本.{0,4}NAV|NAV.{0,4}台本/iu',$title)) return 0;
@@ -193,7 +204,6 @@ try {
                     'ref'=>substr(hash('sha256',$item['source']['link']),0,12)],$used)],JSON_THROW_ON_ERROR));
         }
         if($action==='briefing') {
-            if(empty($roles['flight'])||!$shared)obifre_json(['error'=>'閲覧権限が必要です'],403);
             if(!in_array('navlog',$allowed,true))obifre_json(['error'=>'NAV LOGをGeminiへ送る設定が無効です。通常の台本を使用してください'],503);
             $planId=$body->planId??null;
             if(!is_string($planId)||strlen($planId)>191||$planId==='')obifre_json(['error'=>'確定NAV LOGを選択してください'],400);
@@ -209,13 +219,13 @@ try {
             ))));
             $memoryContext='';
             try {
-                if (in_array('shared_memory',$allowed,true)) $memoryContext=shiori_memory_context(shiori_memory_search($db,$routeTerms));
+                if ($shared && in_array('shared_memory',$allowed,true)) $memoryContext=shiori_memory_context(shiori_memory_search($db,$routeTerms));
             } catch(PDOException $error) {
                 if($error->getCode()!=='42S02')throw $error;
             }
             $prompt=[
                 '訓練生にそのまま読み上げる自然なブリーフィングを作成してください。'
-                 .'NAV台本の参照箇所があれば、その順序と話し方を使います。経路と各レグのMC、MH、DIST、ETE、高度の数値は確定NAV LOGから引用します。'
+                 .'NAV台本の参照箇所があれば、その順序と話し方を使います。経路と各レグの数値は、確定NAV LOGに値がある項目だけ読み上げます。MC、MH、DIST、ETE、高度など、確定NAV LOGに値がない項目は推測せず省略します。'
                 .'障害物、SEA、不時着場、EOC、降下、空域、通信は根拠がある事項のみ伝えます。'
                 .'今回の経路に関係する過去の共有の指摘は今回の確認項目に反映します。'
                 .'新しい訂正を優先し、会話記憶は訓練上の振り返りとして扱い、確定NAV LOGの値や公的情報を上書きしないでください。'

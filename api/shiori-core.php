@@ -11,7 +11,7 @@ function shiori_core_instruction(): string {
 function shiori_core_models(array $settings,string $mode): array {
     $models=is_array($settings['gemini_models']??null)?$settings['gemini_models']:[];
     $primary=$models[$mode] ?? $settings['gemini_model'] ?? '';
-    $fallback=$settings['gemini_fallback_model'] ?? '';
+    $fallback=$settings['gemini_fallback_model'] ?? ($mode==='briefing' && $primary==='gemini-4-hydrogen' ? 'gemini-3.1-flash-lite' : '');
     return array_values(array_unique(array_filter([$primary,$fallback],
         static fn($id)=>is_string($id)&&preg_match('/^[A-Za-z0-9._-]+$/D',$id))));
 }

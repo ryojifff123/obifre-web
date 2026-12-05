@@ -13,7 +13,7 @@ function shiori_gemini(array $settings,array $approved,array $publicChat=[]): ar
     $contents=$publicChat ? array_map(static fn(string $t):array=>['role'=>'user','parts'=>[['text'=>$t]]],$publicChat) : [['role'=>'user','parts'=>[['text'=>'公開資料の学習用要約を作成してください。資料: '.json_encode($approved,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]]]];
     $body=json_encode(['systemInstruction'=>['parts'=>[['text'=>$instruction]]],'contents'=>$contents,'generationConfig'=>['maxOutputTokens'=>8192]],JSON_THROW_ON_ERROR);
     $ch=curl_init('https://generativelanguage.googleapis.com/v1beta/models/'.rawurlencode($model).':generateContent');
-    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>65,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>['Content-Type: application/json','x-goog-api-key: '.$key]]);
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>$settings['gemini_attempt_timeout']??65,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>['Content-Type: application/json','x-goog-api-key: '.$key]]);
     $raw=curl_exec($ch); $errno=curl_errno($ch); $code=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
     if ($errno===CURLE_OPERATION_TIMEDOUT) throw new ShioriProviderError('Geminiの応答が時間内に届きませんでした',504);
     if($code!==200 || !is_string($raw)) throw new ShioriProviderError(match($code){400=>'Geminiのキーまたは生成設定を確認してください',401,403=>'Geminiの認証・アクセス権を確認してください',404=>'GeminiのモデルIDを確認してください',429=>'Geminiの利用上限に達しました',503=>'Geminiが一時的に混み合っています',default=>'Geminiへの接続に失敗しました'},$code);
@@ -32,10 +32,11 @@ function shiori_dispatch(array $settings,array $approved,array $publicChat,strin
     $models=shiori_core_models($settings,$mode);
     if (!$models) throw new ShioriProviderError('GeminiのモデルIDを確認してください',400);
     $settings['gemini_model']=$models[0];
+    if ($mode==='briefing'&&isset($models[1])) $settings['gemini_attempt_timeout']=24;
     try {
         return shiori_gemini($settings,$approved,$publicChat)+['model'=>$models[0]];
     } catch (ShioriProviderError $error) {
-        if (!isset($models[1]) || !in_array($error->getCode(),[404,429,503],true)) throw $error;
+        if (!isset($models[1]) || !in_array($error->getCode(),[404,429,503,504],true)) throw $error;
         usleep(400000);
         $settings['gemini_model']=$models[1];
         return shiori_gemini($settings,$approved,$publicChat)+['model'=>$models[1]];

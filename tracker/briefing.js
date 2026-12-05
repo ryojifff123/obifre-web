@@ -597,7 +597,7 @@
     if(hero && board){
       const launch=node('button','SHIORIのブリーフィングを聞く');
       launch.type='button';launch.className='shiori-launch';
-      launch.onclick=()=>$('scriptPresent').click();
+      launch.onclick=$('scriptPresent').onclick;
       hero.querySelector('.shiori-bubble').append(launch);
       board.hidden=true;
       const weatherCard=$('briefWeatherData')?.closest('.brief-weather-card') || $('briefWeatherData')?.closest('.brief-overview-card');

@@ -27,7 +27,7 @@ main > nav { flex-wrap:wrap; }
   body:has(#briefing:not([hidden])) { color:black!important;background:white!important; }
   body:has(#briefing:not([hidden])) header, body:has(#briefing:not([hidden])) nav,
   body:has(#briefing:not([hidden])) footer, .brief-panel .brief-actions,
-  .brief-panel .shiori-note, .brief-panel textarea, #briefHistory { display:none!important; }
+  .brief-panel .shiori-note, .brief-panel textarea { display:none!important; }
   #briefing,.brief-card { color:black;background:white;border-color:#888; }
   .brief-panel p,.brief-panel a { color:black; }
   .brief-card { break-inside:avoid; }
@@ -256,22 +256,18 @@ main.tracker-main:has(#briefing:not([hidden])) > nav button:not(.active) { color
 #briefDetails { width:min(720px,94vw);max-height:88dvh;padding:14px;border:1px solid #b7cae0;border-radius:14px;background:#f4f8fe;color:#10294b; }
 #briefDetails::backdrop { background:#0a1628cf; }
 .brief-editor-heading,.brief-weather-heading { display:flex;align-items:center;justify-content:space-between;gap:8px; }
-.brief-editor-controls { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin:.55rem 0; }
-.brief-editor-buttons { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px; }
+.brief-editor-controls { margin:.55rem 0; }
 #briefDetails :is(select,textarea) { width:100%; }
 #briefDetails details { margin:.5rem 0; }
 #briefEditorStatus { margin:.3rem 0; }
 #briefEditorStatus:empty { display:none; }
 #briefing .brief-mode-buttons { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
 #briefing .brief-launchers { grid-template-rows:repeat(2,minmax(0,1fr)); }
-#briefing :is(.brief-mode-buttons,.brief-editor-buttons,.shiori-chat-options,.present-tools) button { min-height:38px; }
+#briefing :is(.brief-mode-buttons,.shiori-chat-options,.present-tools) button { min-height:38px; }
 #briefing .brief-script-board li > button { display:block;width:100%;text-align:left;padding:0;border:0;background:transparent; }
 #briefing #briefWeather { min-height:28px;min-width:30px;padding:0 .35rem;margin-bottom:.2rem; }
 #shioriChat .shiori-chat-options { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
 main.tracker-main:has(#briefing:not([hidden])) > .tracker-attribution { margin:8px 0 0; }
-@media (max-width:620px) {
-  .brief-editor-controls { grid-template-columns:1fr; }
-}
 @media (min-width:931px) and (max-height:850px) {
   #briefing .shiori-note { min-height:0; }
   #briefing .shiori-art { max-height:155px; }

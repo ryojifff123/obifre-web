@@ -26,7 +26,7 @@
     }).addTo(map);
     return {map,layer:L.layerGroup().addTo(map)};
   };
-  let plan, plans, map, weather = [], sections = [], editorIndex = 0, generation = 0, weatherGeneration = 0, presentIndex = 0;
+  let plan, plans, map, weather = [], sections = [], editorIndex = 0, weatherGeneration = 0, presentIndex = 0;
   let trafficMap, trafficData, trafficBusy = false;
   const trails = new Map();
   const message = text => { $('shioriMessage').textContent = text; };
@@ -217,7 +217,7 @@
   }
   $('briefReload').onclick = loadPlans;
   $('briefPlan').onchange = () => {
-    generation++; weatherGeneration++;
+    weatherGeneration++;
     plan = plans?.find(p => p.source_id === $('briefPlan').value);
     if ($('briefDetails').open) $('briefDetails').close();
     editorIndex=0;
@@ -231,7 +231,6 @@
     $('briefWeatherData').textContent = 'NAV LOGを選択すると表示されます';
     sections = []; weather = [];
     $('briefNotam').value = '';
-    $('briefHistory').replaceChildren();
     drawScript();
     if (!plan) return;
     const points = names(plan);
@@ -320,47 +319,6 @@
       status('PDFを作成しました');
     }catch(error){status('PDFを出力できませんでした：'+error.message);}
     finally{button.disabled=false;}
-  };
-  $('briefBoardLogin').onsubmit = async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector('button');
-    button.disabled = true;
-    try {
-      await Obifre.login('board',$('briefBoardCode').value);
-      form.reset();
-      $('briefShareGate').open = false;
-      status('チームアクセスを確認しました');
-    } catch (error) { status(error.message); }
-    finally { button.disabled = false; }
-  };
-  $('scriptSave').onclick=async ()=>{
-    if(!plan||!sections.length){status('先に台本を作成してください');return;}
-    const g=generation, button=$('scriptSave');
-    button.disabled=true;
-    try {
-      await api('scripts',{plan:plan.source_id},{sections});
-      if(g===generation) status('共有履歴に保存しました');
-    } catch(error) { if(g===generation)status('保存できません：'+error.message); }
-    finally {button.disabled=false;}
-  };
-  $('scriptHistory').onclick=async ()=>{
-    if(!plan)return;
-    const g=generation;
-    try{
-      const response=await api('scripts',{plan:plan.source_id});
-      if(g!==generation)return;
-      $('briefHistory').replaceChildren(node('h3','共有履歴'));
-      for(const saved of response.scripts){
-        const button=node('button',jst(saved.saved_at)+' · '+required(saved.team_snapshot));
-        button.onclick=()=>{
-          if(sections.length&&!confirm('編集中の台本を履歴の内容で入れ替えますか？'))return;
-          sections=structuredClone(saved.payload.sections);editorIndex=0;drawScript();
-        };
-        $('briefHistory').append(button);
-      }
-      if(!response.scripts.length)$('briefHistory').append(node('p','保存履歴はありません'));
-    }catch(error){if(g===generation)status('履歴を取得できません：'+error.message);}
   };
   const presentation=$('briefPresentation');
   function present(){

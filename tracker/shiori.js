@@ -52,9 +52,9 @@
       const publicConsent=$('shioriPublic').checked;
       let result;
       if(action==='chat'&&/何ができ|なにができ|できること|自己紹介|あなたは誰|^(こんにちは|こんばんは|おはよう)(ございます)?[！!。 ]*$/u.test(question)){
-        result={text:'こんにちは、SHIORIです。確定済みNAV LOGや、チームのふりかえり、共有資料、保存台本を探せます。見つけた資料は台本にも追記できます。「釧路 NAV」などと入力して「内部資料を検索」を試してください。AI接続が有効なら、公開情報について「送信」で質問もできます。'};
+        result={text:'こんにちは、SHIORIです。確定済みNAV LOGや、アクセスできる共有資料を探せます。見つけた資料は台本にも追記できます。「釧路 NAV」などと入力して「内部資料を検索」を試してください。AI接続が有効なら、公開情報について「送信」で質問もできます。'};
       }else if(action==='chat'&&!publicConsent){
-        result={text:'公開情報についてAIに質問する場合は、Groqへの送信を選んでください。訓練記録やチームの資料については「内部資料を検索」を使えます。'};
+        result={text:'公開情報についてAIに質問する場合は、「公開情報の質問を外部AIへ送る」にチェックしてください。訓練記録やチームの資料については「内部資料を検索」を使えます。'};
       }else{
         result=await api(action,action==='chat'?{question,publicConsent:true,previous:previousPublic}:{question});
         if(action==='chat'&&current===revision)previousPublic=question;
@@ -72,30 +72,6 @@
   $('shioriClose').onclick=()=>dialog.close();
   $('shioriPublic').onchange=()=>{if(!$('shioriPublic').checked)previousPublic='';};
   $('shioriClear').onclick=()=>{revision++;history.length=0;previousPublic='';field.value='';render();status('履歴を消去しました');};
-  $('shioriBoard').onsubmit=async event=>{
-    event.preventDefault();
-    const code=$('shioriBoardCode');
-    try{await Obifre.login('board',code.value);status('チームアクセスを確認しました');}
-    catch(error){status(error.message);}
-    finally{code.value='';}
-  };
   form.onsubmit=event=>{event.preventDefault();run(field.value.trim(),event.submitter?.value||'chat');};
   for(const button of dialog.querySelectorAll('[data-question]')) button.onclick=()=>{field.value=button.dataset.question;field.focus();};
-  $('shioriAdminStatus').onclick=async()=>{
-    try{
-      const data=await api('admin',{});
-      status('AI '+(data.enabled?'有効':'無効')+' · '+data.model+' · 今日の回数 '+data.requests+' · 入力 '+data.input+' / 出力 '+data.output+' トークン · PDF '+data.pages+'ページ');
-    }catch(error){status(error.message);}
-  };
-  $('shioriIndex').onsubmit=async event=>{
-    event.preventDefault();
-    try{
-      await api('index',{id:$('shioriDocId').value.trim(),page:Number($('shioriDocPage').value),text:$('shioriDocText').value});
-      status('PDF検索テキストを更新しました');
-    }catch(error){status(error.message);}
-  };
-  $('shioriOpen').addEventListener('click',async()=>{
-    try{$('shioriAdmin').hidden=!(await Obifre.getSession()).roles?.admin;}
-    catch{$('shioriAdmin').hidden=true;}
-  });
 })();

@@ -49,13 +49,8 @@
     form.querySelectorAll('button').forEach(button=>button.disabled=true);
     status(action==='chat'?'SHIORIが応答を準備しています…':action==='answer'?'承認済みの公開資料を整理しています…':'OBIFRE内の資料を検索しています…');
     try{
-      let result;
-      if(action==='chat'&&/何ができ|なにができ|できること|自己紹介|あなたは誰|^(こんにちは|こんばんは|おはよう)(ございます)?[！!。 ]*$/u.test(question)){
-        result={text:'こんにちは、SHIORIです。確定済みNAV LOGや、アクセスできる共有資料を探せます。見つけた資料は台本にも追記できます。「釧路 NAV」などと入力して「内部資料を検索」を試してください。AI接続が有効なら、公開情報について「送信」で質問もできます。'};
-      }else{
-        result=await api(action,action==='chat'?{question,publicConsent:true,previous:previousPublic}:{question});
-        if(action==='chat'&&current===revision)previousPublic=question;
-      }
+      const result=await api(action,{question});
+      if(current===revision)previousPublic=question;
       if(current!==revision)return;
       const sources=result.sources||[];
       history.push({question,action,sources,text:result.text||(sources.length?'関連する資料が見つかりました。':'一致する資料がありません。空港名・課目・日付などで検索してください。')});
@@ -68,6 +63,7 @@
   $('shioriOpen').onclick=()=>dialog.showModal();
   $('shioriClose').onclick=()=>dialog.close();
   $('shioriClear').onclick=()=>{revision++;history.length=0;previousPublic='';field.value='';render();status('履歴を消去しました');};
+
   form.onsubmit=event=>{event.preventDefault();run(field.value.trim(),event.submitter?.value||'chat');};
   for(const button of dialog.querySelectorAll('[data-question]')) button.onclick=()=>{field.value=button.dataset.question;field.focus();};
 })();

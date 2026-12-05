@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>OBIFRE | SHARE・CONTENTS</title>
   <link rel="stylesheet" href="../layout.css">
-  <link rel="stylesheet" href="../contents.css?v=contents-1">
+  <link rel="stylesheet" href="../contents-category-v4.css">
 </head>
 <body class="contents-page">
   <header class="obifre-common">
@@ -18,17 +18,18 @@
   <main class="contents-main" inert>
     <div class="contents-toolbar">
       <label>検索<input id="contents-search" type="search" placeholder="タイトル・投稿者・説明"></label>
-      <label>課目<select id="contents-genre"></select></label>
+      <label>テーマ・課目<select id="contents-genre"></select></label>
       <label>形式<select id="contents-kind"><option value="">すべて</option><option value="pdf">PDF</option><option value="image">画像</option><option value="url">URL</option></select></label>
       <label class="contents-favorite"><input id="contents-favorites" type="checkbox">お気に入り</label>
       <button id="contents-add" class="contents-primary" type="button">資料を登録</button>
       <button id="contents-admin" type="button">管理者ログイン</button>
     </div>
+    <section class="contents-category-panel"><h2>CATEGORY</h2><div id="contents-categories"></div></section>
     <p id="contents-status" role="status"></p>
     <div id="contents-items" class="contents-grid"></div>
   </main>
   <script src="../obifre-api.js?v=contents-1" data-native-api="https://obifre.and-otterslab.com/api/"></script>
-  <script src="../contents.js?v=contents-3"></script>
+  <script src="../contents-category-v4.js?v=themes-1"></script>
   <script src="../obifre-nav.js?v=contents-1" data-page="CONTENTS"></script>
 </body>
 </html>

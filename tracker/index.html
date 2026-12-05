@@ -41,6 +41,9 @@ main.tracker-main:has(#traffic:not([hidden])) > :is(.obifre-tracker-intro,.stats
 #briefing .obifre-v5 .brief-dashboard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 #briefing .obifre-v5 .brief-script-board[hidden]{display:none!important}
 #briefing .obifre-v5 .shiori-weather-top{grid-area:1 / 2 / auto / auto!important}
+html body main.tracker-main > #briefing:not([hidden]){flex:0 0 auto}
+#briefing .obifre-v5 #briefWeatherData{flex:none}
+
 #briefing .obifre-v5 #shioriMessage{display:none}
 #briefing .obifre-v5 .brief-overview{grid-template-rows:auto!important}
 #briefing .obifre-v5 .brief-profile-card{grid-column:2!important;grid-row:1!important}

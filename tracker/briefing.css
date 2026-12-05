@@ -262,3 +262,33 @@ main.tracker-main:has(#briefing:not([hidden])) > nav button:not(.active) { color
   .brief-deck { background:white;border:0;padding:0; }
   .brief-overview-card { break-inside:avoid; }
 }
+
+/* Keep the normal briefing view to the dashboard. Editing opens one item at a time. */
+#briefDetails { width:min(720px,94vw);max-height:88dvh;padding:14px;border:1px solid #b7cae0;border-radius:14px;background:#f4f8fe;color:#10294b; }
+#briefDetails::backdrop { background:#0a1628cf; }
+.brief-editor-heading,.brief-weather-heading { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.brief-editor-controls { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin:.55rem 0; }
+.brief-editor-buttons { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px; }
+#briefDetails :is(select,textarea) { width:100%; }
+#briefDetails details { margin:.5rem 0; }
+#briefEditorStatus { margin:.3rem 0; }
+#briefEditorStatus:empty { display:none; }
+#briefing .brief-mode-buttons { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+#briefing .brief-launchers { grid-template-rows:repeat(2,minmax(0,1fr)); }
+#briefing :is(.brief-mode-buttons,.brief-editor-buttons,.shiori-chat-options,.present-tools) button { min-height:38px; }
+#briefing .brief-script-board li > button { display:block;width:100%;text-align:left;padding:0;border:0;background:transparent; }
+#briefing #briefWeather { min-height:28px;min-width:30px;padding:0 .35rem;margin-bottom:.2rem; }
+#shioriChat .shiori-chat-options { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+main.tracker-main:has(#briefing:not([hidden])) > .tracker-attribution { margin:8px 0 0; }
+@media (max-width:620px) {
+  .brief-editor-controls { grid-template-columns:1fr; }
+}
+@media (min-width:931px) and (max-height:850px) {
+  #briefing .shiori-note { min-height:0; }
+  #briefing .shiori-art { max-height:155px; }
+  #briefing .brief-script-board ol { max-height:106px; }
+  #briefing #briefMapHome .brief-map { height:130px; }
+  #briefProfile svg { height:115px; }
+  #briefWeatherData { max-height:130px; }
+}
+main.tracker-main:has(#briefing:not([hidden])) > .tracker-attribution { display:none; }

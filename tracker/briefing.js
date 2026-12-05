@@ -26,11 +26,11 @@
     }).addTo(map);
     return {map,layer:L.layerGroup().addTo(map)};
   };
-  let plan, plans, map, weather = [], sections = [], mode = 'edit', generation = 0, weatherGeneration = 0, presentIndex = 0;
+  let plan, plans, map, weather = [], sections = [], editorIndex = 0, generation = 0, weatherGeneration = 0, presentIndex = 0;
   let trafficMap, trafficData, trafficBusy = false;
   const trails = new Map();
   const message = text => { $('shioriMessage').textContent = text; };
-  const status = text => { $('briefStatus').textContent = text; };
+  const status = text => { ($('briefDetails').open ? $('briefEditorStatus') : $('briefStatus')).textContent = text; };
   const legsOf = p => Array.isArray(p?.legs) ? p.legs : [];
   const plannedMinutes = p => {
     const legs = legsOf(p);
@@ -67,10 +67,10 @@
       template('plan','飛行計画','訓練日は' + plan.training_date + '、使用機体は' + required(plan.aircraft) + 'です。予定時刻は日本時間で' + required(plan.start_time?.slice(0,5)) + 'から' + required(plan.end_time?.slice(0,5)) + 'です。',planEvidence),
       template('route','経路および計画高度','計画経路は' + route + 'です。各レグの計画高度は下記のNAV LOG資料で確認します。',routeEvidence || '要確認'),
       template('weather','気象状況','METARとTAFの原文、観測・発表時刻、予報の有効期間を確認します。SIGMETと飛行予定時刻の気象は要確認です。',currentWeather || '要確認：気象資料未取得'),
-      template('airport','空港情報','滑走路、標高、使用周波数は最新の公式AIPで確認します。','AIS JAPAN https://aisjapan.mlit.go.jp/'),
+      template('airport','空港情報','滑走路、標高、使用周波数は最新の公式AIPで確認します。','最新の公式航空情報で要確認'),
       template('traffic','航空交通状況','観測できた交通の範囲を確認します。計画時刻の状況は要確認です。',snapshot),
-      template('approach','公示進入経路・空域','進入方式、空域、公示経路は最新の公式チャートで確認します。','AIS JAPAN https://aisjapan.mlit.go.jp/'),
-      template('notam','NOTAM',noted ? '確認したNOTAMを原文と有効期間に照らして説明します。' : '関連するNOTAMは要確認です。',noted.slice(0,2400) || 'AIS JAPAN https://aisjapan.mlit.go.jp/'),
+      template('approach','公示進入経路・空域','進入方式、空域、公示経路は最新の公式チャートで確認します。','最新の公式航空情報で要確認'),
+      template('notam','NOTAM',noted ? '確認したNOTAMを原文と有効期間に照らして説明します。' : '関連するNOTAMは要確認です。',noted.slice(0,2400) || '最新の公式航空情報で要確認'),
       template('fuel','機体性能・燃料計画','当日の機体条件に基づく性能と燃料計画は要確認です。'),
       template('contingency','不測事態への対応','想定する不測事態と対応方針を確認します。具体的な対応は要確認です。'),
       template('notes','注意事項','当日の注意事項と班内の確認事項を共有します。具体的な内容は要確認です。'),
@@ -214,7 +214,9 @@
   $('briefPlan').onchange = () => {
     generation++; weatherGeneration++;
     plan = plans?.find(p => p.source_id === $('briefPlan').value);
-    $('briefDetails').hidden = !plan;
+    if ($('briefDetails').open) $('briefDetails').close();
+    editorIndex=0;
+    $('briefWeather').disabled=!plan;
     $('briefSummary').textContent = '確定済みNAV LOGを選択';
     $('briefPlanMeta').textContent = '';
     $('briefMapHome').hidden = !plan;
@@ -247,78 +249,72 @@
     loadWeather();
   };
   $('briefWeather').onclick = loadWeather;
+  const editor=$('briefDetails');
+  function ensureScript(){
+    if(!plan){$('briefPlan').focus();status('先に確定済み NAV LOGを選択してください');return false;}
+    if(!sections.length)sections=generate();
+    return true;
+  }
+  function openEditor(index=0, focusNotam=false){
+    if(!ensureScript())return;
+    editorIndex=index;
+    drawScript();
+    $('briefEditorStatus').textContent='';
+    if(!editor.open)editor.showModal();
+    if(focusNotam){
+      const input=$('briefNotam');
+      input.closest('details').open=true;
+      input.focus();
+    }
+  }
   function drawScript() {
     const outline = $('briefOutline');
     if (sections.length) outline.replaceChildren(...sections.map((item,index) => {
-      const entry=node('li',item.title);
-      entry.tabIndex=0;
-      entry.addEventListener('click',()=>document.getElementById('brief-script-'+index)?.scrollIntoView({block:'center'}));
-      entry.addEventListener('keydown',event=>{if(event.key==='Enter')entry.click();});
+      const entry=node('li');
+      const button=node('button',item.title);
+      button.onclick=()=>openEditor(index);
+      entry.append(button);
       return entry;
     }));
     else outline.replaceChildren(...['飛行計画','経路および計画高度','気象状況','航空交通状況','NOTAM'].map(title=>node('li',title)));
-    const root = $('briefScript');
+    const root=$('briefScript');
+    $('scriptSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
+    $('scriptSelect').value=String(editorIndex);
     root.replaceChildren();
-    sections.forEach((item,index) => {
-      const card=node('article'); card.className='brief-card';card.id='brief-script-'+index;
-      card.append(node('h3',(index+1)+'. '+item.title),node('small',(item.manual?'手動編集':'テンプレート生成')+' · '+(item.reviewed?'確認済み':'要確認')));
-      if (mode === 'edit') {
-        const title=node('input'); title.value=item.title; title.maxLength=70; title.setAttribute('aria-label','項目名');
-        title.onchange=()=>{item.title=title.value;item.manual=true;item.reviewed=false;drawScript();};
-        const input=node('textarea'); input.value=item.text; input.rows=3; input.maxLength=2800; input.setAttribute('aria-label',item.title+'の台本');
-        input.onchange=()=>{item.text=input.value;item.manual=true;item.reviewed=false;};
-        const controls=node('div'); controls.className='brief-actions';
-        for (const [label,action,disabled] of [
-          ['↑',()=>{[sections[index-1],sections[index]]=[item,sections[index-1]];},index===0],
-          ['↓',()=>{[sections[index+1],sections[index]]=[item,sections[index+1]];},index===sections.length-1],
-          ['再生成',()=>{if(!item.manual||confirm('この項目の手動編集を置き換えますか？'))sections[index]=generate().find(entry=>entry.key===item.key)||item;},item.key==='custom'],
-          [item.reviewed?'未確認に戻す':'根拠を確認済みにする',()=>{item.reviewed=!item.reviewed;},false],
-          ['削除',()=>sections.splice(index,1),false]
-        ]) {
-          const button=node('button',label); button.disabled=disabled;
-          button.onclick=()=>{action();drawScript();}; controls.append(button);
-        }
-        const evidence=node('textarea'); evidence.value=item.evidence; evidence.rows=3; evidence.maxLength=2500;
-        evidence.setAttribute('aria-label',item.title+'の根拠資料');
-        evidence.onchange=()=>{item.evidence=evidence.value;item.manual=true;item.reviewed=false;};
-        const sourceLabel=node('label','根拠資料（出典・取得時刻を含む）');
-        sourceLabel.append(evidence);
-        card.append(title,input,sourceLabel,controls);
-      } else if (mode === 'point') {
-        const list=node('ul');
-        (item.text.match(/[^。！？\n]+[。！？]?/g) || []).forEach(line=>list.append(node('li',line)));
-        card.append(list);
-      } else card.append(node('pre',item.text));
-      const sources=node('details');
-      sources.append(node('summary','根拠資料'),node('pre',item.evidence||'要確認'));
-      if (['route','traffic','weather'].includes(item.key)) {
-        const link=node('button',item.key==='route'?'計画経路を表示':item.key==='weather'?'気象資料を表示':'TRAFFICを表示');
-        link.onclick=()=>{
-          if(item.key==='traffic') document.querySelector('[data-tab="traffic"]').click();
-          else $(item.key==='route'?'briefMap':'briefWeatherData').scrollIntoView({block:'center'});
-        };
-        sources.append(link);
-      }
-      card.append(sources); root.append(card);
-    });
+    const item=sections[editorIndex];
+    if(!item)return;
+    const text=node('textarea');
+    text.value=item.text;
+    text.rows=5;
+    text.maxLength=2800;
+    text.setAttribute('aria-label',item.title+'の台本');
+    text.oninput=()=>{item.text=text.value;item.manual=true;item.reviewed=false;};
+    const evidence=node('textarea');
+    evidence.value=item.evidence;
+    evidence.rows=3;
+    evidence.maxLength=2500;
+    evidence.setAttribute('aria-label',item.title+'の根拠資料');
+    evidence.oninput=()=>{item.evidence=evidence.value;item.manual=true;item.reviewed=false;};
+    const source=node('details');
+    source.append(node('summary','根拠資料'),evidence);
+    root.append(text,source);
   }
-  $('scriptGenerate').onclick = () => {
-    if (!plan || sections.length && !confirm('現在の台本を入れ替えますか？')) return;
-    sections=generate(); mode='edit';drawScript();
-  };
-  $('scriptAdd').onclick=()=>{
-    if(sections.length>=30){status('台本は30項目まで追加できます');return;}
-    sections.push({...template('custom','追加項目',''),manual:true}); mode='edit'; drawScript();
-  };
-  $('scriptPoint').onclick=()=>{mode='point';drawScript();};
-  $('scriptRead').onclick=()=>{mode='read';drawScript();};
-  const edit=node('button','編集');
-  edit.onclick=()=>{mode='edit';drawScript();};
-  $('scriptRead').after(edit);
-  $('scriptPrint').onclick=()=>{
-    mode='read';drawScript();
-    $('briefScript').querySelectorAll('details').forEach(detail=>detail.open=true);
-    window.print();
+  $('scriptSelect').onchange=()=>{editorIndex=Number($('scriptSelect').value);drawScript();};
+  $('scriptClose').onclick=()=>editor.close();
+  $('scriptPrint').onclick=async()=>{
+    if(!ensureScript())return;
+    const button=$('scriptPrint');
+    button.disabled=true;
+    drawScript();
+    try{
+      await window.ObifreBriefingPDF.download({
+        filename:'OBIFRE-briefing-'+plan.training_date+'.pdf',
+        subtitle:$('briefSummary').textContent+'  /  '+$('briefPlanMeta').textContent,
+        items:sections
+      });
+      status('PDFを作成しました');
+    }catch(error){status('PDFを出力できませんでした：'+error.message);}
+    finally{button.disabled=false;}
   };
   $('briefBoardLogin').onsubmit = async event => {
     event.preventDefault();
@@ -354,7 +350,7 @@
         const button=node('button',jst(saved.saved_at)+' · '+required(saved.team_snapshot));
         button.onclick=()=>{
           if(sections.length&&!confirm('編集中の台本を履歴の内容で入れ替えますか？'))return;
-          sections=structuredClone(saved.payload.sections);mode='edit';drawScript();
+          sections=structuredClone(saved.payload.sections);editorIndex=0;drawScript();
         };
         $('briefHistory').append(button);
       }
@@ -393,7 +389,8 @@
     if(document.fullscreenElement===presentation)document.exitFullscreen().catch(()=>{});
   });
   $('scriptPresent').onclick=()=>{
-    if(!sections.length)return;
+    if(!ensureScript())return;
+    drawScript();
     $('presentNotice').textContent='';
     $('presentSelect').replaceChildren(...sections.map((item,index)=>new Option((index+1)+'. '+item.title,String(index))));
     presentation.showModal();
@@ -491,28 +488,22 @@
     const title=entry.action==='answer'?'公開資料のAI要約（下書き）':'関連資料（確認用）';
     const evidence=entry.sources.map(source=>[source.title,source.date,source.page?'p.'+source.page:'',source.text,source.link].filter(Boolean).join(' · ')).join('\n');
     sections.push(template('custom',title,[...entry.text].slice(0,2700).join(''),[...evidence].slice(0,2400).join('')));
-    mode='edit';
-    drawScript();
+    openEditor(sections.length-1);
     status('関連資料を確認前の台本項目として追加しました');
-    $('briefScript').lastElementChild?.scrollIntoView({block:'center'});
   });
   const art = document.querySelector('.shiori-art');
   const revealArt = () => { if (art.naturalWidth) art.hidden = false; };
   art.addEventListener('load',revealArt);
   if (art.complete) revealArt();
-  for (const button of document.querySelectorAll('[data-jump], [data-script], [data-traffic]')) {
+  for (const button of document.querySelectorAll('[data-jump], [data-script], [data-traffic], [data-editor]')) {
     button.addEventListener('click',()=>{
       if (button.hasAttribute('data-traffic')) {
         document.querySelector('[data-tab="traffic"]').click();
-      } else if (!plan) {
-        $('briefPlan').focus();
-        status('先に確定済みNAV LOGを選択してください');
-      } else if (button.dataset.jump) {
-        $(button.dataset.jump).scrollIntoView({block:'center'});
-      } else if (!sections.length) {
-        status('先に台本を生成してください');
-        $('scriptGenerate').focus();
-      } else $(button.dataset.script).click();
+      } else if(button.hasAttribute('data-editor')||button.dataset.jump==='briefNotam'){
+        openEditor(0,button.dataset.jump==='briefNotam');
+      } else if(button.dataset.jump){
+        $(button.dataset.jump).scrollIntoView({block:'nearest'});
+      } else if (button.id!==button.dataset.script) $(button.dataset.script).click();
     });
   }
   if(location.hash==='#live')document.querySelector('[data-tab="live"]').click();

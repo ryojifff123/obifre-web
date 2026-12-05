@@ -251,7 +251,7 @@
     message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
       : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
-  let plansLoaded = false, materials;
+  let plansLoaded = false;
   async function loadPlans() {
     const button = $('briefReload');
     if(button.disabled)return;
@@ -299,7 +299,7 @@
     sections = []; weather = [];
     $('briefNotam').value = '';
     drawScript();
-    if (!plan) { materials=undefined; return; }
+    if (!plan) return;
     const points = names(plan);
     $('briefSummary').textContent = points.length > 1 ? points[0]+' → '+points.at(-1) : '確定済み NAV LOG';
     $('briefPlanMeta').textContent = [plan.training_date,plan.aircraft,plan.team,
@@ -318,11 +318,10 @@
     $('briefRouteNames').title = route;
     drawRoute();
     loadWeather();
-    materials=window.ObifreBriefingMaterials.load(points).catch(()=>null);
   };
   $('briefWeather').onclick = loadWeather;
   const editor=$('briefDetails');
-  function localBriefing(material){
+  function localBriefing(){
     const points=names(plan);
     const when=[plan.start_time?.slice(0,5),plan.end_time?.slice(0,5)].filter(Boolean).join('から');
     const minutes=plannedMinutes(plan);
@@ -341,11 +340,6 @@
       ].join(' '),source),
       template('route','経路と計画高度',route.length?route.join('。')+'。':'経路と計画高度はNAV LOGで確認してください。',points.join(' → ')||source)
     ];
-    if(material?.hits?.length){
-      result.push(template('library','帯フレ[X]の確認箇所',
-        material.hits.slice(0,2).map(hit=>'第'+hit.page+'ページ。'+hit.text).join('。'),
-        material.title+' · '+material.hits.slice(0,2).map(hit=>'p.'+hit.page).join(' / ')));
-    }
     result.push(template('weather','気象と出発前の確認',
       '飛行予定時刻に対応するMETAR・TAFと、NOTAMを確認してください。取得済みの気象資料は根拠欄に表示します。',
       weatherSources||'気象資料は要確認'));
@@ -460,28 +454,26 @@
     presentation.showModal();
     present();
     $('presentNotice').textContent='';
-    if(sections.some(section=>section.manual||section.key==='ai'))return;
+    if(sections.some(section=>section.manual))return;
     const isCurrent=()=>run===presentationRun&&selected===plan&&presentation.open&&!playbackRequested;
-    let timer;
-    const localMaterial=await Promise.race([
-      materials,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),2500);})
-    ]).catch(()=>null).finally(()=>clearTimeout(timer));
-    if(!isCurrent())return;
-    sections=localBriefing(localMaterial);
+    sections=localBriefing();
     renderTranscript();
     present();
+    $('presentNotice').textContent='詩織が過去の指摘と資料を確認しています…';
     try {
       const points=names(selected).filter(name=>name!=='要確認').slice(0,8).join(' ');
       const result=await Obifre.request('shiori.php?action=briefing','POST',{
         question:'帯フレ[X] '+points,planId:selected.source_id
       });
-      if(!isCurrent()||typeof result.text!=='string'||!result.text.trim())return;
+      if(!isCurrent())return;
+      if(typeof result.text!=='string'||!result.text.trim())throw new Error('回答が空です');
+      $('presentNotice').textContent='';
       sections=[template('ai','詩織のブリーフィング',result.text.replace(/\*\*|^#{1,6}\s+/gm,''),
         (result.sources||[]).map(source=>source.title+(source.page?' · p.'+source.page:'')).join('\n')||'確定NAV LOG')];
       renderTranscript();
       present();
-    }catch{
-      // The local NAV LOG script is already displayed and available for playback.
+    }catch(error){
+      if(isCurrent())$('presentNotice').textContent='詩織のAI台本を生成できませんでした。確定NAV LOGの台本を表示しています。'+(error.message?' '+error.message:'');
     }
   };
   $('presentClose').onclick=()=>presentation.close();

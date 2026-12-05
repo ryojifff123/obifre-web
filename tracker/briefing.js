@@ -29,7 +29,6 @@
   let plan, plans, map, weather = [], sections = [], editorIndex = 0, weatherGeneration = 0, presentIndex = 0;
   let trafficMap, trafficData, trafficBusy = false;
   const trails = new Map();
-  const message = text => { $('shioriMessage').textContent = text; };
   const status = text => { ($('briefDetails').open ? $('briefEditorStatus') : $('briefStatus')).textContent = text; };
   const legsOf = p => Array.isArray(p?.legs) ? p.legs : [];
   const plannedMinutes = p => {
@@ -156,10 +155,8 @@
     $('briefWeatherData').textContent = '気象資料を取得中…';
     if (!targets.length) {
       $('briefWeatherData').textContent = '経路上のICAO空港コードを確認できません';
-      message('経路上のICAO空港コードを確認できませんでした。公式資料で確認してくださいね。');
       return;
     }
-    message('飛行計画に関連する気象資料を確認しています。');
     const queue = targets.flatMap(station => ['metar','taf'].map(kind => ({station,kind})));
     const results = [];
     for (let i=0;i<queue.length;i+=2) {
@@ -187,9 +184,6 @@
     const details = node('details');
     details.append(node('summary','原文・発表時刻・出典'),node('pre',reportText()));
     weatherPanel.append(details);
-    const missing = results.some(item => !item.ok || !item.data?.length);
-    message(missing ? '取得できていない気象資料があります。公式資料で確認してくださいね。'
-      : 'METARとTAFを取得しました。飛行予定時刻への適用と未確認の資料を一緒に確認しましょう。');
   }
   let plansLoaded = false, materials;
   async function loadPlans() {

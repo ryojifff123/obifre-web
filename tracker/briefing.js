@@ -443,38 +443,64 @@
   }
   speechButton.onclick=()=>{if(!sections.length)return;const synthesis=window.speechSynthesis;if(speaking){if(paused){synthesis.resume();paused=false;speechButton.textContent='一時停止';$('presentNotice').textContent='詩織が発表しています';}else{synthesis.pause();paused=true;speechButton.textContent='再開';$('presentNotice').textContent='一時停止中';}}else readCurrent();};
   presentation.addEventListener('close',()=>{presentationRun++;speechButton.disabled=false;stopSpeech();$('briefMapHome').append($('briefMap'));map?.map.invalidateSize();});
-  let playbackRequested=false;
-  speechButton.addEventListener('click',()=>{playbackRequested=true;});
-  $('scriptPresent').onclick=async()=>{
-    if(!ensureScript())return;
+  async function generatePresentation(){
     const run=++presentationRun, selected=plan;
-    presentIndex=0;playbackRequested=false;
-    speechButton.disabled=false;
-    renderTranscript();
-    presentation.showModal();
-    present();
+    const isCurrent=()=>run===presentationRun&&selected===plan&&presentation.open;
+    speechButton.disabled=true;
     $('presentNotice').textContent='';
-    if(sections.some(section=>section.manual))return;
-    const isCurrent=()=>run===presentationRun&&selected===plan&&presentation.open&&!playbackRequested;
-    sections=localBriefing();
-    renderTranscript();
-    present();
-    $('presentNotice').textContent='詩織が過去の指摘と資料を確認しています…';
+    $('presentEvidence').textContent='';
+    $('presentMap').hidden=true;
+
+    const waiting=node('div');
+    waiting.className='shiori-generation';
+    waiting.setAttribute('role','status');
+    const spinner=node('span');
+    spinner.className='shiori-spinner';
+    spinner.setAttribute('aria-hidden','true');
+    waiting.append(spinner,node('p','詩織は考えています…'));
+    transcript.replaceChildren(waiting);
+
     try {
       const points=names(selected).filter(name=>name!=='要確認').slice(0,8).join(' ');
       const result=await Obifre.request('shiori.php?action=briefing','POST',{
         question:'帯フレ[X] '+points,planId:selected.source_id
       });
       if(!isCurrent())return;
-      if(typeof result.text!=='string'||!result.text.trim())throw new Error('回答が空です');
-      $('presentNotice').textContent='';
+      if(typeof result.text!=='string'||!result.text.trim())throw new Error('AIから台本が返りませんでした。');
       sections=[template('ai','詩織のブリーフィング',result.text.replace(/\*\*|^#{1,6}\s+/gm,''),
         (result.sources||[]).map(source=>source.title+(source.page?' · p.'+source.page:'')).join('\n')||'確定NAV LOG')];
+      presentIndex=0;
       renderTranscript();
       present();
+      speechButton.disabled=false;
     }catch(error){
-      if(isCurrent())$('presentNotice').textContent='詩織のAI台本を生成できませんでした。確定NAV LOGの台本を表示しています。'+(error.message?' '+error.message:'');
+      if(!isCurrent())return;
+      const failure=node('div');
+      failure.className='shiori-generation';
+      const message=node('p',error.message||'AI台本を生成できませんでした。');
+      message.setAttribute('role','alert');
+      const retry=node('button','もう一度試す');
+      retry.type='button';
+      retry.onclick=generatePresentation;
+      failure.append(message,retry);
+      transcript.replaceChildren(failure);
+      retry.focus();
     }
+  }
+  $('scriptPresent').onclick=()=>{
+    if(!ensureScript())return;
+    if(presentation.open)return;
+    presentIndex=0;
+    transcript.replaceChildren();
+    $('presentNotice').textContent='';
+    presentation.showModal();
+    if(sections.some(section=>section.manual)){
+      speechButton.disabled=false;
+      renderTranscript();
+      present();
+      return;
+    }
+    generatePresentation();
   };
   $('presentClose').onclick=()=>presentation.close();
   function drawTraffic(){

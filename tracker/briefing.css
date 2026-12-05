@@ -306,3 +306,26 @@ html body main.tracker-main > #briefing:not([hidden]) { margin-bottom:0; }
 @media(max-width:620px) {
   .present-tools { flex-wrap:wrap;justify-content:flex-end; }
 }
+
+#presentScript .shiori-generation {
+  display:flex;
+  min-height:12rem;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.8rem;
+  text-align:center;
+}
+.shiori-generation p { margin:0; }
+.shiori-spinner {
+  width:2rem;
+  height:2rem;
+  border:3px solid #b8c9dd;
+  border-top-color:#173f70;
+  border-radius:50%;
+  animation:shiori-spin .85s linear infinite;
+}
+@keyframes shiori-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) {
+  .shiori-spinner { animation:none; }
+}
